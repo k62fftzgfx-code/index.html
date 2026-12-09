@@ -5370,7 +5370,9 @@ function stTipEl(id){let el=document.getElementById(id);if(!el){el=document.crea
 function stChartTip(ctx,htmlFor){
   const el=stTipEl('st-flow-tip');const t=ctx.tooltip;
   if(!t||t.opacity===0||!t.dataPoints||!t.dataPoints.length){el.style.opacity=0;return;}
-  el.innerHTML=htmlFor(t.dataPoints[0].dataIndex);
+  const di=t.dataPoints[0].dataIndex;
+  if(el._di!==di||el._ch!==ctx.chart.id){el._di=di;el._ch=ctx.chart.id;el.innerHTML=htmlFor(di);el.style.maxWidth='760px';el.style.fontSize='';
+    if(el.offsetHeight>window.innerHeight-16)el.style.fontSize='10.5px';if(el.offsetHeight>window.innerHeight-16)el.style.fontSize='9.5px';}
   const r=ctx.chart.canvas.getBoundingClientRect();el.style.opacity=1;
   const w=el.offsetWidth,hh=el.offsetHeight;let x=r.left+t.caretX+14,y=r.top+t.caretY-hh/2;
   if(x+w>window.innerWidth-8)x=r.left+t.caretX-w-14;
@@ -5385,8 +5387,13 @@ function stBindKpiTip(card,getHtml){if(!card||card._tipB)return;card._tipB=1;
 function stSelectPerson(name){window.stSelName=window.stSelName===name?null:name;stApplyPersonSel(true);}
 function stApplyPersonSel(scroll){const n=window.stSelName;
   document.querySelectorAll('#tab-staff tr[data-name]').forEach(tr=>tr.classList.toggle('st-sel',!!n&&tr.dataset.name===n));
-  if(n&&scroll){const tr=[...document.querySelectorAll('#schedule-tbody tr[data-name]')].find(x=>x.dataset.name===n&&x.style.display!=='none');
-    const sc=document.getElementById('schedule-scroll');if(tr&&sc){const head=sc.querySelector('thead');sc.scrollTop=tr.offsetTop-(head?head.offsetHeight:0)-sc.clientHeight/3;}}}
+  if(!n||!scroll)return;
+  // scroll every table that has this person (inside its own scroll box, the page does not jump)
+  document.querySelectorAll('#tab-staff .table-scroll').forEach(sc=>{
+    const tr=[...sc.querySelectorAll('tr[data-name]')].find(x=>x.dataset.name===n&&x.style.display!=='none');if(!tr)return;
+    const head=sc.querySelector('thead');const hh=head?head.offsetHeight:0;
+    const top=tr.offsetTop-hh-(sc.clientHeight-hh-tr.offsetHeight)/2;
+    sc.scrollTo({top:Math.max(0,top),behavior:'smooth'});});}
 document.addEventListener('click',e=>{const tr=e.target.closest&&e.target.closest('#tab-staff tr[data-name]');if(tr)stSelectPerson(tr.dataset.name);});
 // sortable tables: click a header to sort, again to reverse; state kept across re-renders
 function stCellVal(td){if(!td)return'';const v=td.dataset.v;if(v!==undefined)return isNaN(+v)?v:+v;
@@ -5561,15 +5568,18 @@ function renderStaff(){
   // headcount tooltip: who worked in the period (hours, new hires marked)
   const hireThrS=new Date((document.getElementById('wf-hire-date')?.value||'2026-03-01')+'T00:00:00');
   const headTipHtml=i=>{
-    const k=wkKeys[i],o=wkMap[k];const multi=Object.keys(o.sets).length>1;const MAX=multi?10:40;
+    const k=wkKeys[i],o=wkMap[k];
     let html=`<div class="ft-h">${labels[i]} · ${T('people who worked','людей працювало')}: ${totals[i]}</div>`;
+    if(GR!=='weekly'){ // month / quarter / year: summary only
+      return html+'<div>'+locOrder.filter(l=>o.sets[l]).map(l=>`<b>${abbr(l)}</b>: ${o.sets[l].size}`).join(' · ')+'</div>';}
+    const multi=Object.keys(o.sets).length>1;
+    const wkEnd=new Date(o.ws.getTime()+6*DAY);
     locOrder.forEach(l=>{const hl=o.hrs[l];if(!hl)return;
       const arr=Object.entries(hl).sort((a,b)=>b[1]-a[1]);
       if(multi)html+=`<div class="ft-s">${abbr(l)} (${arr.length})</div>`;
-      html+='<div class="ft-g">'+arr.slice(0,MAX).map(([n,h])=>{const e=emp[n];let tag='';
-        if(e&&isNewCandidate(e)&&e.first>=hireThrS){const wn=Math.floor((o.ws-weekStart(e.first))/(7*DAY))+1;const c=getAdaptationWeight(Math.max(0,wn-1));if(c<1)tag=` <span style="color:#78c3a5">${T('new','новачок')} · ${T('wk','тиж')} ${Math.max(1,wn)}</span>`;}
-        return `<div>• ${n} <span class="ft-m">${Math.round(h)}${T('h','г')}</span>${tag}</div>`;}).join('')+'</div>';
-      if(arr.length>MAX)html+=`<div class="ft-m">+ ${arr.length-MAX} ${T('more','ще')}</div>`;});
+      html+=`<div class="ft-g" style="grid-template-columns:repeat(${arr.length>24?3:2},minmax(0,auto))">`+arr.map(([n,h])=>{const e=emp[n];let tag='';
+        if(e&&isNewCandidate(e)&&e.first>=hireThrS){const wn=Math.floor((weekStart(wkEnd)-weekStart(e.first))/(7*DAY))+1;const c=getAdaptationWeight(Math.max(0,wn-1));if(wn>=1&&c<1)tag=` <span style="color:#78c3a5">${T('new','новачок')} · ${T('wk','тиж')} ${wn}</span>`;}
+        return `<div>• ${n} <span class="ft-m">${Math.round(h)}${T('h','г')}</span>${tag}</div>`;}).join('')+'</div>';});
     return html;};
   const cHead=document.getElementById('stHeadChart'),sHead=document.getElementById('st-scroll-head');
   resizeCanvas(cHead,sHead,wkKeys.length,true,adaptH(sHead,SH,1.7));
@@ -5670,7 +5680,7 @@ function renderStaff(){
       return `<div class="ft-h">${T('Active now','Зараз активні')}: ${active.length}</div>`+Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([l,o])=>`<div><b>${l}: ${o.n}</b> <span class="ft-m">(${Object.entries(o.r).sort((a,b)=>b[1]-a[1]).map(([r,c])=>r+' '+c).join(', ')})</span></div>`).join('')+`<div class="ft-m" style="margin-top:6px">${T('worked in the last 2 weeks','працювали за останні 2 тижні')}</div>`;},
     newh:()=>{const a=newHires.filter(e=>ago(e.first)<=28),b=newHires.filter(e=>ago(e.first)>28);
       const row=e=>{const ws=weeksSince(e),ad=Math.round(getAdaptationWeight(ws)*100);return `<div>• ${e.name} <span class="ft-m">· ${abbr(e.loc)} · ${fmt(e.first)} · ${T('wk','тиж')} ${ws+1} (${ad}%)</span></div>`;};
-      return `<div class="ft-h">${T('New hires — last 4 weeks','Новачки — останні 4 тижні')}: ${a.length}</div>`+(a.map(row).join('')||`<div class="ft-m">—</div>`)+(b.length?`<div class="ft-s ft-m">${T('Earlier (5–12 weeks)','Раніше (5–12 тижнів)')}: ${b.length}</div>`+b.map(row).join(''):'');},
+      return `<div class="ft-h">${T('New hires — last 4 weeks','Новачки — останні 4 тижні')}: ${a.length}</div>`+(a.map(row).join('')||`<div class="ft-m">—</div>`);},
     left:()=>`<div class="ft-h">${T('Left recently','Нещодавно звільнені')}: ${leavers.length}</div>`+(leavers.map(e=>`<div>• ${e.name} <span class="ft-m">· ${abbr(e.g.lastLoc)} · ${fmt(e.g.last)} · ${ago(e.g.last)}${T('d ago','д тому')} · ${T('tenure','стаж')} ${Math.max(1,Math.round((e.g.last-e.first)/(7*DAY)))}${T('w','т')}</span></div>`).join('')||`<div class="ft-m">—</div>`)
       +(transfersRecent.length?`<div class="ft-s" style="color:#d9c86a">${T('Transferred (not counted)','Переведені (не рахуються)')}: ${transfersRecent.length}</div>`+transfersRecent.map(e=>`<div>• ${e.name} <span class="ft-m">${abbr(e.loc)} → ${abbr(e.g.lastLoc)}</span></div>`).join(''):''),
     avg:()=>{if(!load.length)return'';const top=load.slice(0,3),bot=load.slice(-3).reverse().filter(x=>!top.includes(x));
