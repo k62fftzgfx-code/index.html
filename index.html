@@ -634,6 +634,11 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 .trend-tip .ft-h{font-weight:600;color:#fff;margin-bottom:4px}.trend-tip div+div{margin-top:4px}.trend-tip .ft-s{color:#9fb3cc}
 .chart-card .custom-dropdown .dropdown-menu{overflow-y:auto!important;width:max-content!important;min-width:100%!important;max-width:calc(100vw - 24px)}
 .chart-card .custom-dropdown .dropdown-menu .dropdown-item{white-space:nowrap}
+.dropdown-menu,.week-dropdown-menu{scrollbar-width:thin;scrollbar-color:rgba(127,200,216,.28) transparent}
+.dropdown-menu::-webkit-scrollbar,.week-dropdown-menu::-webkit-scrollbar{width:6px}
+.dropdown-menu::-webkit-scrollbar-track,.week-dropdown-menu::-webkit-scrollbar-track{background:transparent;margin:8px 0}
+.dropdown-menu::-webkit-scrollbar-thumb,.week-dropdown-menu::-webkit-scrollbar-thumb{background:rgba(127,200,216,.28);border-radius:6px}
+.dropdown-menu::-webkit-scrollbar-thumb:hover,.week-dropdown-menu::-webkit-scrollbar-thumb:hover{background:rgba(127,200,216,.55)}
 .wf-seg{display:flex;border:1px solid rgba(255,255,255,.12);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
 .wf-seg button{font-size:11px;padding:4px 10px;border:0;background:transparent;color:#8a9dba;cursor:pointer;font-family:inherit;transition:background .2s,color .2s}
 .wf-seg button.on{background:rgba(120,195,165,.18);color:#78c3a5}
@@ -1032,7 +1037,7 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
         <div id="mp-sum" style="font-size:11.5px;color:#8a9dba;"></div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <div class="wf-seg" id="mp-metric"><button data-m="pal" onclick="setMpMetric('pal')">Pallets</button><button data-m="hrs" onclick="setMpMetric('hrs')">Hours</button><button data-m="prod" onclick="setMpMetric('prod')">Pal / hr</button><button data-m="lcp" onclick="setMpMetric('lcp')">Cost / pallet</button></div>
+        <div class="wf-seg" id="mp-metric"><button data-m="pal" onclick="setMpMetric('pal')">Pallets</button><button data-m="hrs" onclick="setMpMetric('hrs')">Hours</button></div>
         <select class="simple-select" id="mp-cmp" onchange="renderMonthPace()"></select>
       </div>
     </div>
@@ -3578,7 +3583,7 @@ function renderLcpWaterfall(){
 
 // ===================== MONTH PACE (cumulative pallets by day vs another month and the record month) =====================
 let mpInst=null;
-function getMpMetric(){try{const v=localStorage.getItem('fb_mp_metric');return ['pal','hrs','prod','lcp'].includes(v)?v:'pal';}catch(e){return'pal';}}
+function getMpMetric(){try{const v=localStorage.getItem('fb_mp_metric');return v==='hrs'?'hrs':'pal';}catch(e){return'pal';}}
 function setMpMetric(m){try{localStorage.setItem('fb_mp_metric',m);}catch(e){}renderMonthPace();}
 // daily data for month pace: pallets, hours, productive hours, labor cost (closed weeks: Costs2 spread by hours; open weeks: hours × avg rate = estimate)
 function mpDaily(locs,dirF){
