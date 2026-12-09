@@ -628,7 +628,7 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 .trend-ctl{display:flex;align-items:center;gap:8px}
 .trend-btn{font-size:11px;padding:3px 10px;border:1px solid rgba(255,255,255,0.16);border-radius:6px;background:#0f1729;color:#8a9dba;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background .2s,color .2s,border-color .2s}
 .trend-btn.on{background:rgba(127,200,216,.16);color:#7fc8d8;border-color:rgba(127,200,216,.45)}
-.trend-badge{font-size:10.5px;color:#8a9dba;white-space:nowrap}
+.trend-badge{font-size:10.5px;color:#8a9dba;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .wf-seg{display:flex;border:1px solid rgba(255,255,255,.12);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
 .wf-seg button{font-size:11px;padding:4px 10px;border:0;background:transparent;color:#8a9dba;cursor:pointer;font-family:inherit;transition:background .2s,color .2s}
 .wf-seg button.on{background:rgba(120,195,165,.18);color:#78c3a5}
@@ -637,6 +637,11 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 .chart-card .custom-dropdown .dropdown-menu{max-height:260px;min-width:120px;left:auto;right:0;z-index:150}
 #tab-operations .kpi-threshold-hint{margin-top:2px;font-size:10.5px;}
 #tab-operations .charts-row{margin-bottom:12px;gap:12px;}
+#tab-operations .charts-row>.chart-card.main{min-width:min(560px,100%)!important}
+#tab-operations .charts-row>.chart-card:has(#prodChart){min-width:min(560px,100%)!important}
+#tab-operations .charts-row>.chart-card:has(#chart2){min-width:min(480px,100%)!important}
+#tab-operations .charts-row>.chart-card.donut{min-width:min(260px,100%)!important}
+#tab-operations .charts-row>.chart-card:has(#lcpWfChart){min-width:min(520px,100%)!important}
 #tab-operations .chart-card{padding:12px 16px!important;}
 #tab-operations .card-title{margin-bottom:8px;font-size:13px;}
 #tab-operations .legend{margin-top:4px;}
@@ -960,9 +965,9 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
       <div class="legend" id="combo-legend"></div>
     </div>
     <div class="chart-card ops3" style="flex:1;min-width:0;overflow:hidden;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div class="card-title" style="margin-bottom:0">Labor Productivity (pallets / hr)</div>
-        <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px 10px;">
+        <div class="card-title" style="margin-bottom:0;white-space:nowrap">Labor Productivity (pallets / hr)</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
           <span class="trend-badge" id="trend-badge-prod"></span><button class="trend-btn" id="trend-btn-prod" onclick="toggleTrend('prod')">Trend</button>
           <div id="prod-kpi" style="font-size:13px;font-weight:500;color:#78c3a5;"></div>
           <button id="prod-table-toggle" onclick="toggleProdTable()" style="font-size:11px;padding:3px 10px;border:1px solid rgba(255,255,255,0.16);border-radius:6px;background:#0f1729;color:#8a9dba;cursor:pointer;white-space:nowrap;">▶ Details</button>
@@ -1001,7 +1006,7 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
     </div>
     <!-- Why labor cost per pallet changed (waterfall) -->
     <div class="chart-card ops3" style="flex:1.35;min-width:0;overflow:visible;">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
         <div class="card-title" style="margin-bottom:0;display:flex;align-items:center;gap:7px;"><span id="lcpwf-title">Why labor cost per pallet changed</span><span class="help-q" tabindex="0">?<span class="help-q-tip"><div>Each bar = how much this factor changed the cost of one pallet. Red raised it, green lowered it.</div><div>Hourly rate — labor cost (Costs2) ÷ all Deputy hours.</div><div>Volume — number of pallets (Sum Pallets).</div><div>Experienced hrs — productive hours of experienced forklift operators (+75% of Supervisor/FO, LM/FO).</div><div>New hires hrs — useful hours of new hires after the adaptation coefficient.</div><div>Adaptation loss — paid hours of new hires not yet productive (temporary).</div><div>Non-productive — supervisors, spotters, managers, consolidators (+25% of Supervisor/FO, LM/FO).</div><div>All bars together = the difference between the first and the last bar.</div><div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.1);color:#9fb3cc">How it is calculated: cost per pallet = hourly rate × hours ÷ pallets.</div><div style="color:#9fb3cc">Productivity mode: pallets ÷ productive hours (same as the Prod line); non-productive hours do not count. Green raised productivity, red lowered it.</div><div style="color:#9fb3cc">The % change of each part × the average cost per pallet = its contribution in $. All contributions add up exactly to the difference.</div></span></span></div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
           <div class="wf-seg" id="lcpwf-mode"><button data-m="cost" onclick="setWfMode('cost')">Cost / pallet</button><button data-m="prod" onclick="setWfMode('prod')">Productivity</button></div>
@@ -2495,7 +2500,7 @@ function renderOperations(){
   const lcpMin=validLcp.length?Math.min(...validLcp)-1:0;
 
   const c1=document.getElementById('comboChart'),sw1=document.getElementById('scroll1');
-  resizeCanvas(c1,sw1,keys.length,isScroll,H.h1);
+  resizeCanvas(c1,sw1,keys.length,isScroll,adaptH(sw1,H.h1));
   const barDS=dirs.map(f=>{const i=DIR_FIELD.indexOf(f);return{type:'bar',label:DIR_LABELS[i],data:keys.map(k=>buckets[k][f]||0),backgroundColor:DIR_COLORS[i]+'dd',borderColor:DIR_COLORS[i],borderWidth:0,stack:'p',yAxisID:'yP',order:2,maxBarThickness:60};});
   const lineDS={type:'line',label:'Labor cost/pallet',data:lcpVals,borderColor:'#7fc8d8',backgroundColor:'transparent',borderWidth:2,pointRadius:isDaily?2:4,pointBackgroundColor:'#7fc8d8',pointBorderColor:'#0f1729',pointBorderWidth:2,tension:0.3,spanGaps:true,yAxisID:'yL',order:1};
   const thrDS=activeThreshold?{type:'line',label:'Threshold',data:keys.map(()=>activeThreshold),borderColor:'#e08a82',backgroundColor:'transparent',borderWidth:1.5,borderDash:[6,4],pointRadius:0,yAxisID:'yL',order:0}:null;
@@ -2571,7 +2576,7 @@ function renderOperations(){
 
   const dTot=DIR_FIELD.map(f=>{if(dirF!=='ALL'&&f!==dirF)return 0;return keys.reduce((s,k)=>s+(buckets[k][f]||0),0);});
   const gTot=dTot.reduce((a,b)=>a+b,0);
-  document.getElementById('donut-wrap').style.height=H.donut+'px';
+  {const dw=document.getElementById('donut-wrap');dw.style.height=Math.round(Math.max(150,Math.min(H.donut,(dw.clientWidth||300)*0.85)))+'px';}
   document.getElementById('donut-legend').innerHTML=DIR_LABELS.map((lbl,i)=>{if(dTot[i]===0)return'';const v=dTot[i],kv=v>=1000?(v/1000).toFixed(1)+'K':v,pct=gTot>0?((v/gTot)*100).toFixed(1):'0';return`<span class="dl-item"><span class="dl-box" style="background:${DIR_COLORS[i]}"></span><span class="dl-name">${lbl}</span><span class="dl-val">${kv}</span><span class="dl-pct">${pct}%</span></span>`;}).join('');
   if(donutInst){donutInst.destroy();donutInst=null;}
   donutInst=new Chart(document.getElementById('donutChart'),{
@@ -2594,7 +2599,7 @@ function renderOperations(){
   const hv=keys2.map(k=>{if(!b2[k])return null;const a=b2[k].hourly;if(!a.length)return null;return parseFloat((a.reduce((x,y)=>x+y,0)/a.length).toFixed(2));});
   const vH=hv.filter(v=>v!==null);const hMin=vH.length?Math.min(...vH)-1:0;
   const c2=document.getElementById('chart2'),sw2=document.getElementById('scroll2');
-  resizeCanvas(c2,sw2,keys2.length,isScroll,fillRowHeight(sw2,H.h2));
+  resizeCanvas(c2,sw2,keys2.length,isScroll,fillRowHeight(sw2,adaptH(sw2,H.h2,1.7)));
   if(chart2Inst){chart2Inst.destroy();chart2Inst=null;}
   chart2Inst=new Chart(c2,{
     data:{labels:disp2,datasets:[
@@ -3342,13 +3347,19 @@ function buildProdBuckets(gran, years, locs, selectedPeriods, isDaily, dateFrom,
 // ===================== WHY LCP CHANGED (waterfall, LMDI decomposition) =====================
 let lcpWfInst=null;
 // canvas height that fills the card up to the tallest NON-filling card in the same row (no feedback loop between filling cards)
+// adaptive height: never taller than the card's width allows (keeps proportions on narrow/tall screens)
+function adaptH(wrap,base,ratio){
+  const w=(wrap&&(wrap.clientWidth||wrap.parentElement&&wrap.parentElement.clientWidth))||0;
+  if(!w)return base;
+  return Math.round(Math.max(150,Math.min(base,w/(ratio||1.9))));
+}
 function fillRowHeight(wrap,base){
   try{const card=wrap.closest('.chart-card');card.dataset.fill='1';const row=card.parentElement;
     const pad=el=>{const cs=getComputedStyle(el);return parseFloat(cs.paddingTop||0)+parseFloat(cs.paddingBottom||0);};
     // natural (content) height of a card, independent of row stretching
     const natural=el=>[...el.children].filter(c=>c.offsetParent!==null&&getComputedStyle(c).position!=='absolute').reduce((h,c)=>{const cs=getComputedStyle(c);return h+c.offsetHeight+parseFloat(cs.marginTop||0)+parseFloat(cs.marginBottom||0);},0)+pad(el);
-    const sib=[...row.children].filter(c=>c!==card&&!c.dataset.fill&&c.offsetParent!==null).map(natural);
-    if(!sib.length)return base;
+    const sib=[...row.children].filter(c=>c!==card&&!c.dataset.fill&&c.offsetParent!==null&&Math.abs(c.offsetTop-card.offsetTop)<4).map(natural); // same visual row only
+    if(!sib.length)return Math.max(base,Math.min(Math.round((wrap.clientWidth||0)/3.2),Math.round(window.innerHeight*0.45))); // alone in its row: keep a sensible proportion
     const others=natural(card)-wrap.offsetHeight; // title, legend, padding of this card
     return Math.max(base,Math.floor(Math.max(...sib)-others-2));
   }catch(e){return base;}
@@ -3485,7 +3496,9 @@ function renderLcpWaterfall(){
     {id:'exp',en:'Experienced hrs',uk:'Год. досвідчених',v:part('exp')},
     {id:'neu',en:'New hires hrs',uk:'Год. новачків',v:part('neu')});}
   const GOOD=PROD?'#78c3a5':'#e08a82',BAD=PROD?'#e08a82':'#78c3a5'; // colour for v>0 / v<0
+  const SHORT={rate:['Rate','Ставка'],vol:['Volume','Обсяг'],exp:['Exp. hrs','Досв.'],neu:['New hrs','Новачки'],loss:['Adapt.','Адапт.'],non:['Non-prod','Непрод.']};
   facts.forEach(x=>Object.defineProperty(x,'lab',{get(){return wfUk()?x.uk:x.en;}}));
+  facts.forEach(x=>Object.defineProperty(x,'short',{get(){const s=SHORT[x.id];return s?(wfUk()?s[1]:s[0]):x.lab;}}));
   const labels=[lab0,...facts.map(x=>x.en),lab1];
   let run=L0;const data=[[0,L0]];const cols=['#5a9cc4'];
   facts.forEach(x=>{const lo=run,hi=run+x.v;data.push([Math.min(lo,hi),Math.max(lo,hi)]);cols.push(x.v>0?GOOD:BAD);run=hi;});
@@ -3516,7 +3529,7 @@ function renderLcpWaterfall(){
   };
   const H=getHeights(true);
   // fill the card height: match the tallest card in the same row
-  resizeCanvas(cv,wrap,labels.length,false,fillRowHeight(wrap,H.h2));
+  resizeCanvas(cv,wrap,labels.length,false,fillRowHeight(wrap,adaptH(wrap,H.h2,1.7)));
   const lblPlugin={id:'wfLbl',afterDatasetsDraw(ch){const ctx=ch.ctx,m=ch.getDatasetMeta(0);ctx.save();ctx.font='600 10.5px -apple-system,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
     m.data.forEach((el,i)=>{const t=i===0?money(L0):i===labels.length-1?money(L1):sgn(facts[i-1].v);ctx.fillStyle=i===0||i===labels.length-1?'#c8d8f0':cols[i];ctx.fillText(t,el.x,Math.min(el.y,el.base)-4);});
     ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.setLineDash([3,3]);
@@ -3530,7 +3543,7 @@ function renderLcpWaterfall(){
     data:{labels,datasets:[{data,backgroundColor:cols,borderRadius:4,borderSkipped:false,maxBarThickness:42}]},
     options:{responsive:false,maintainAspectRatio:false,animation:{duration:0},layout:{padding:{top:18,right:6}},interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{enabled:false,external:ctx=>htmlTip(ctx,tipFor)}},
-      scales:{x:{ticks:{color:'#8a9dba',font:{size:9.5},maxRotation:0,autoSkip:false,callback:function(v,i){const l=(i>0&&i<labels.length-1)?facts[i-1].lab:labels[i];return l.length>11?l.split(' '):l;}},grid:{display:false}},
+      scales:{x:{ticks:{color:'#8a9dba',font:{size:9.5},maxRotation:0,autoSkip:false,callback:function(v,i){const narrow=this.chart.chartArea&&this.chart.chartArea.width/labels.length<88;const l=(i>0&&i<labels.length-1)?(narrow?facts[i-1].short:facts[i-1].lab):labels[i];return (!narrow&&l.length>11)?l.split(' '):l;}},grid:{display:false}},
         y:{min:yMin,max:yMax,ticks:{stepSize:yStep,color:'#8a9dba',callback:v=>cur+v.toFixed(2)},grid:{color:'rgba(255,255,255,0.06)'}}}}});
 }
 
@@ -4274,7 +4287,7 @@ function renderProductivity(){
   }
 
   const c=document.getElementById('prodChart'),sw=document.getElementById('scroll-prod');
-  resizeCanvas(c,sw,keys.length,isScroll,fillRowHeight(sw,Math.max(150,H.h1-30)));
+  resizeCanvas(c,sw,keys.length,isScroll,fillRowHeight(sw,adaptH(sw,Math.max(150,H.h1-30))));
   if(prodInst){prodInst.destroy();prodInst=null;}
   const prodTrend=makeTrendPlugin('prod',()=>prodVals||[],'yP',ch=>{const i=ch.data.datasets.findIndex(d=>(d._lbl??d.label)==='Productive Hours');return i<0?0:i;},v=>v.toFixed(1),true);
   prodInst=new Chart(c,{
@@ -5586,7 +5599,7 @@ async function loadData(){
   }catch(e){st.className='status err';st.textContent='✗ Error: '+e.message;}
 }
 
-window.addEventListener('resize',()=>{if(rawData.length)renderAll();});
+let _rsT=null;window.addEventListener('resize',()=>{clearTimeout(_rsT);_rsT=setTimeout(()=>{if(rawData.length)renderAll();},180);});
 document.getElementById('direction').addEventListener('change',renderAll);
 // close floating panels on outside click / Esc
 document.addEventListener('mousedown',e=>{
