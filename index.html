@@ -701,6 +701,26 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 #tab-staff .legend{margin-top:4px;}
 #tab-staff .kpi-card{min-height:0}
 #tab-staff .table-scroll{max-height:200px!important}
+#tab-staff #schedule-scroll{max-height:calc(100vh - 120px)!important}
+#tab-staff #st-load-scroll{max-height:none!important;flex:1 1 auto;min-height:0;overflow:auto}
+#tab-staff #st-new-scroll,#tab-staff #st-left-scroll{max-height:260px!important}
+.staff-table tr.st-sel td{background:rgba(127,200,216,.16)!important;box-shadow:inset 0 1px 0 rgba(127,200,216,.45),inset 0 -1px 0 rgba(127,200,216,.45)}
+.staff-table tr.st-sel td:first-child{color:#7fc8d8!important;font-weight:600}
+.staff-table tbody tr[data-name]{cursor:pointer}
+#st-load-table td:first-child,#st-new-table td:first-child,#st-left-table td:first-child{white-space:nowrap}
+#schedule-table tr.st-sel td:nth-child(1),#schedule-table tr.st-sel td:nth-child(2){background:#16304a!important}
+.staff-table tr.st-transfer td{color:#9aa6b8!important}
+.st-sortable th[data-sort]{cursor:pointer;user-select:none;white-space:nowrap}
+.st-sortable th[data-sort]:hover{color:#c8d8f0}
+.st-sortable th .s-ar{font-size:9px;margin-left:3px;color:#7fc8d8}
+#schedule-table th.sch-sort{cursor:pointer;user-select:none}
+#schedule-table th.sch-sort:hover{color:#c8d8f0}
+#st-kpi-tip{position:fixed;z-index:800;pointer-events:none;display:none;max-width:460px;padding:12px 14px;border-radius:12px;background:rgba(11,17,33,.97);border:1px solid rgba(255,255,255,.14);color:#c8d8f0;font-size:11.5px;line-height:1.5;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+#st-kpi-tip .ft-h,#st-flow-tip .ft-h{font-weight:700;color:#fff;margin-bottom:6px}
+#st-kpi-tip .ft-s{margin-top:7px;font-weight:600}
+#st-kpi-tip .ft-m{color:#8a9dba}
+#st-flow-tip .ft-m{color:#8a9dba}
+#st-card-new,#st-card-left,#st-card-avg,#st-card-active{cursor:help}
 .region-seg{position:relative;display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);height:34px;box-sizing:border-box}
 .region-seg button{position:relative;z-index:1;flex:1;min-width:54px;padding:0 12px;background:none;border:0;color:#8a9dba;font:500 12px -apple-system,sans-serif;cursor:pointer;border-radius:9px;transition:color .25s}
 .region-seg button.on{color:#06150f;font-weight:600}
@@ -1130,17 +1150,17 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
       <div class="kpi-value" id="st-k-active">—</div>
       <div id="st-k-active-locs" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;"></div>
     </div>
-    <div class="kpi-card" style="--kc:127,200,216">
+    <div class="kpi-card" id="st-card-new" style="--kc:127,200,216">
       <div class="kpi-label">New hires (last 4 weeks)</div><div class="kpi-bar" style="background:#7fc8d8"></div>
       <div class="kpi-value" id="st-k-new">—</div>
       <div class="kpi-threshold-hint" id="st-k-new-sub"></div>
     </div>
-    <div class="kpi-card" style="--kc:224,138,130">
+    <div class="kpi-card" id="st-card-left" style="--kc:224,138,130">
       <div class="kpi-label">Left recently</div><div class="kpi-bar" style="background:#e08a82"></div>
       <div class="kpi-value" id="st-k-left">—</div>
       <div class="kpi-threshold-hint">last shift 3–10 weeks ago</div>
     </div>
-    <div class="kpi-card" style="--kc:227,174,114">
+    <div class="kpi-card" id="st-card-avg" style="--kc:227,174,114">
       <div class="kpi-label">Avg hours / person / week</div><div class="kpi-bar" style="background:#e3ae72"></div>
       <div class="kpi-value" id="st-k-avg">—</div>
       <div class="kpi-threshold-hint">active staff, last 4 weeks</div>
@@ -1150,58 +1170,39 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
   <!-- Headcount + hires/leavers by week -->
   <div class="charts-row">
     <div class="chart-card" style="flex:1;min-width:0;overflow:hidden;">
-      <div class="card-title">Headcount by week — people who worked, by location</div>
+      <div class="card-title" id="st-t-head">Headcount by week — people who worked, by location</div>
       <div class="chart-scroll-wrap" id="st-scroll-head"><canvas id="stHeadChart" role="img" aria-label="Headcount by week"></canvas></div>
       <div class="legend" id="st-head-legend"></div>
     </div>
     <div class="chart-card" style="flex:1;min-width:0;overflow:hidden;">
-      <div class="card-title">New hires vs leavers by week</div>
+      <div class="card-title" id="st-t-flow">New hires vs leavers by week</div>
       <div class="chart-scroll-wrap" id="st-scroll-flow"><canvas id="stFlowChart" role="img" aria-label="Hires and leavers"></canvas></div>
       <div class="legend">
         <span class="leg-item"><span class="leg-box" style="background:#78c3a5"></span>New hires</span>
         <span class="leg-item"><span class="leg-box" style="background:#e08a82"></span>Leavers</span>
+        <span class="leg-item"><span class="leg-box" style="background:#d9c86a"></span>Transfers</span>
       </div>
     </div>
   </div>
 
-  <div class="chart-card" style="margin-bottom:14px;overflow:hidden;">
-    <div class="card-title">Hours structure by week — where the hours go</div>
-    <div style="font-size:10.5px;color:#6a7d9a;margin:-2px 0 4px;">Adaptation coefficient and pallet-work shares from the supervisor premium parameters (Thresholds) · line = effective productive hours</div>
-    <div class="chart-scroll-wrap" id="st-scroll-hours"><canvas id="stHoursChart" role="img" aria-label="Hours structure"></canvas></div>
-    <div class="legend">
-      <span class="leg-item"><span class="leg-box" style="background:#5a9cc4"></span>Experienced</span>
-      <span class="leg-item"><span class="leg-box" style="background:#78c3a5"></span>New hires (after coefficient)</span>
-      <span class="leg-item"><span class="leg-box" style="background:#e3ae72"></span>Adaptation loss</span>
-      <span class="leg-item"><span class="leg-box" style="background:#a99bd6"></span>Non-productive</span>
-      <span class="leg-item"><span class="leg-line" style="background:#e6c27e"></span>Effective productive hours</span>
-    </div>
-  </div>
-
-  <!-- Tables: new hires / leavers / workload -->
+  <!-- Hours structure + workload -->
   <div class="charts-row" style="align-items:stretch;">
-    <div class="chart-card" style="flex:1;min-width:0;">
-      <div class="card-title">New hires — first 12 weeks</div>
-      <div class="table-scroll" >
-        <table class="staff-table">
-          <thead><tr><th>Name</th><th>Loc</th><th>Started</th><th style="text-align:right">Week</th><th style="text-align:right">Adapt</th><th style="text-align:right">Hrs/wk</th></tr></thead>
-          <tbody id="st-new-tbody"></tbody>
-        </table>
+  <div class="chart-card" id="st-hours-card" style="flex:1;min-width:min(480px,100%);overflow:hidden;">
+      <div class="card-title" id="st-t-hours">Hours structure by week — where the hours go</div>
+      <div style="font-size:10.5px;color:#6a7d9a;margin:-2px 0 4px;">Adaptation coefficient and pallet-work shares from the supervisor premium parameters (Thresholds) · line = effective productive hours</div>
+      <div class="chart-scroll-wrap" id="st-scroll-hours"><canvas id="stHoursChart" role="img" aria-label="Hours structure"></canvas></div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-box" style="background:#5a9cc4"></span>Experienced</span>
+        <span class="leg-item"><span class="leg-box" style="background:#78c3a5"></span>New hires (after coefficient)</span>
+        <span class="leg-item"><span class="leg-box" style="background:#e3ae72"></span>Adaptation loss</span>
+        <span class="leg-item"><span class="leg-box" style="background:#a99bd6"></span>Non-productive</span>
+        <span class="leg-item"><span class="leg-line" style="background:#e6c27e"></span>Effective productive hours</span>
       </div>
     </div>
-    <div class="chart-card" style="flex:1;min-width:0;">
-      <div class="card-title">Recent leavers</div>
-      <div class="table-scroll" >
-        <table class="staff-table">
-          <thead><tr><th>Name</th><th>Loc</th><th>Last shift</th><th style="text-align:right">Ago</th><th style="text-align:right">Tenure</th><th style="text-align:right">Hours</th></tr></thead>
-          <tbody id="st-left-tbody"></tbody>
-        </table>
-      </div>
-      <div id="st-left-older" style="font-size:10.5px;color:#6a7d9a;margin-top:8px;"></div>
-    </div>
-    <div class="chart-card" style="flex:1;min-width:0;">
+    <div class="chart-card" id="st-load-card" style="flex:1;min-width:min(380px,100%);display:flex;flex-direction:column;">
       <div class="card-title">Workload — last 4 weeks</div>
-      <div class="table-scroll" >
-        <table class="staff-table">
+      <div class="table-scroll" id="st-load-scroll">
+        <table class="staff-table st-sortable" id="st-load-table">
           <thead><tr><th>Name</th><th>Loc</th><th style="text-align:right">Hrs/wk</th><th style="width:70px"></th><th style="text-align:right">Days</th><th style="text-align:right">Streak</th></tr></thead>
           <tbody id="st-load-tbody"></tbody>
         </table>
@@ -1209,14 +1210,41 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
       <div style="font-size:10.5px;color:#6a7d9a;margin-top:8px;">Streak = most days worked in a row.</div>
     </div>
   </div>
+  <!-- Tables: new hires / leavers -->
+  <div class="charts-row" style="align-items:stretch;">
+    <div class="chart-card" style="flex:1;min-width:min(420px,100%);">
+      <div class="card-title">New hires — first 12 weeks</div>
+      <div class="table-scroll" id="st-new-scroll">
+        <table class="staff-table st-sortable" id="st-new-table">
+          <thead><tr><th>Name</th><th>Loc</th><th>Started</th><th style="text-align:right">Week</th><th style="text-align:right">Adapt</th><th style="text-align:right">Hrs/wk</th></tr></thead>
+          <tbody id="st-new-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chart-card" style="flex:1;min-width:min(420px,100%);">
+      <div class="card-title">Recent leavers</div>
+      <div class="table-scroll" id="st-left-scroll">
+        <table class="staff-table st-sortable" id="st-left-table">
+          <thead><tr><th>Name</th><th>Loc</th><th>Last shift</th><th style="text-align:right">Ago</th><th style="text-align:right">Tenure</th><th style="text-align:right">Hours</th></tr></thead>
+          <tbody id="st-left-tbody"></tbody>
+        </table>
+      </div>
+      <div id="st-left-older" style="font-size:10.5px;color:#6a7d9a;margin-top:8px;"></div>
+    </div>
+  </div>
 
   <!-- Daily Schedule (per-employee hours by day) -->
   <div class="chart-card" style="margin-top:14px;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
       <div class="card-title" style="margin:0">Daily Schedule — hours per employee</div>
-      <input type="text" id="schedule-search" placeholder="Search employee..." oninput="applyScheduleSearch()" autocomplete="off" style="width:230px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#e6eefc;font-size:12px;outline:none;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <select class="simple-select" id="sch-role" onchange="applyScheduleSearch()"><option value="">All roles</option></select>
+      <select class="simple-select" id="sch-loc" onchange="applyScheduleSearch()"><option value="">All locations</option></select>
+      <select class="simple-select" id="sch-status" onchange="try{localStorage.setItem('fb_sch_status',this.value)}catch(e){};applyScheduleSearch()"><option value="act">Active + new</option><option value="active">Active</option><option value="new">New hires</option><option value="transfer">Transferred</option><option value="left">Left</option><option value="">All statuses</option></select>
+      <input type="text" id="schedule-search" placeholder="Search employee..." oninput="applyScheduleSearch()" autocomplete="off" style="width:200px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#e6eefc;font-size:12px;outline:none;">
+      </div>
     </div>
-    <div class="table-scroll" id="schedule-scroll" style="max-height:max(560px,calc(100vh - 150px));overflow:auto;">
+    <div class="table-scroll" id="schedule-scroll" style="overflow:auto;">
       <table class="staff-table" id="schedule-table" style="white-space:nowrap;">
         <thead><tr id="schedule-thead"></tr></thead>
         <tbody id="schedule-tbody"></tbody>
@@ -1368,6 +1396,9 @@ const LOC_NAME_MAP = {
   'wh markham':                     'Markham, IL West',
   'wh markham west':                'Markham, IL West',
   'wh markham east':                'Markham, IL East',
+  'freight box, markham 2':         'Markham, IL East',
+  'freightbox, markham 2':          'Markham, IL East',
+  'wh markham 2':                   'Markham, IL East',
   'freight box, markham west':      'Markham, IL West',
   'wh stockton':                    'Stockton, CA',
   'wh san bernardino':              'San Bernardino, CA',
@@ -1698,6 +1729,7 @@ function isSummaryRow(r){return String(r[COL.day]||'').trim()==='Sunday';}
 
 function mapLocName(locName){
   const key=String(locName||'').toLowerCase().trim();
+  if(!(key in LOC_NAME_MAP)&&/markham\s*(2|#2|ii)\b/.test(key))return 'Markham, IL East';
   return LOC_NAME_MAP[key]||null;
 }
 
@@ -5133,7 +5165,23 @@ function renderCorrMatrix(){
 // ===================== DAILY SCHEDULE TABLE =====================
 function applyScheduleSearch(){
   const q=(document.getElementById('schedule-search')?.value||'').trim().toLowerCase();
-  document.querySelectorAll('#schedule-tbody tr').forEach(tr=>{const n=(tr.cells[0]?.textContent||'').toLowerCase();tr.style.display=(!q||n.includes(q))?'':'none';});
+  const role=document.getElementById('sch-role')?.value||'',loc=document.getElementById('sch-loc')?.value||'',st=document.getElementById('sch-status')?.value||'';
+  let shown=0;
+  document.querySelectorAll('#schedule-tbody tr').forEach(tr=>{
+    if(!tr.dataset.name){return;}
+    const n=(tr.dataset.name||'').toLowerCase();const s=tr.dataset.status||'active';
+    const okS=!st||(st==='act'?(s==='active'||s==='new'):s===st);
+    const ok=(!q||n.includes(q))&&(!role||tr.dataset.role===role)&&(!loc||tr.dataset.loc===loc)&&okS;
+    tr.style.display=ok?'':'none';if(ok)shown++;});
+  const cnt=document.getElementById('sch-count');if(cnt)cnt.textContent=shown?'':'—';
+}
+function stSyncLoadHeight(){
+  const hc=document.getElementById('st-hours-card'),lc=document.getElementById('st-load-card'),sc=document.getElementById('st-load-scroll');if(!hc||!lc||!sc)return;
+  sc.style.height='0px';sc.style.maxHeight='';
+  const sameRow=Math.abs(hc.offsetTop-lc.offsetTop)<4;
+  const others=lc.offsetHeight-sc.offsetHeight;
+  if(sameRow){sc.style.height=Math.max(140,hc.offsetHeight-others)+'px';}
+  else{sc.style.height='';sc.style.maxHeight='360px';}
 }
 function renderDailySchedule(filtered){
   const thead=document.getElementById('schedule-thead');
@@ -5170,7 +5218,9 @@ function renderDailySchedule(filtered){
     const md=(dt.getMonth()+1)+'/'+dt.getDate();
     return{dow,md};
   });
-  thead.innerHTML='<th>Name</th><th>Role</th>'+dayLabels.map(d=>`<th style="font-size:9px;line-height:1.3">${d.dow}<br>${d.md}</th>`).join('');
+  const sst=window.schSort||{col:'role',dir:1};
+  const arw=c=>sst.col===c?`<span class="s-ar" style="font-size:9px;margin-left:3px;color:#7fc8d8">${sst.dir>0?'▲':'▼'}</span>`:'';
+  thead.innerHTML=`<th class="sch-sort" onclick="schSortBy('name')">Name${arw('name')}</th><th class="sch-sort" onclick="schSortBy('role')">Role${arw('role')}</th>`+dayLabels.map(d=>`<th style="font-size:9px;line-height:1.3">${d.dow}<br>${d.md}</th>`).join('');
 
   // Sort employees by role group then name
   const roleColor=(role)=>{
@@ -5195,10 +5245,20 @@ function renderDailySchedule(filtered){
       return total>0;
     })
     .sort((a,b)=>{
+      if(sst.col==='name')return sst.dir*a.localeCompare(b);
       const ra=empData[a].role, rb=empData[b].role;
-      if(ra!==rb) return ra.localeCompare(rb);
+      if(ra!==rb) return sst.dir*ra.localeCompare(rb);
       return a.localeCompare(b);
     });
+  // filter dropdowns (role / location) from the data
+  const fillSel=(id,vals,allTxt)=>{const sel=document.getElementById(id);if(!sel)return;const cur=sel.value;
+    const html=`<option value="">${allTxt}</option>`+vals.map(v=>`<option value="${v}">${v}</option>`).join('');
+    if(sel.dataset.html!==html){sel.innerHTML=html;sel.dataset.html=html;}sel.value=vals.includes(cur)?cur:'';};
+  fillSel('sch-role',[...new Set(names.map(n=>empData[n].role).filter(Boolean))].sort(),'All roles');
+  const locVals=[...new Set(names.map(n=>empData[n].loc).filter(Boolean))].sort();
+  fillSel('sch-loc',locVals,'All locations');
+  {const d=document.getElementById('sch-loc');const dd=d&&d.nextElementSibling;if(dd&&dd.classList.contains('custom-dropdown'))dd.style.display=locVals.length>1?'':'none';}
+  {const ss=document.getElementById('sch-status');if(ss&&!ss.dataset.init){ss.dataset.init='1';try{const v=localStorage.getItem('fb_sch_status');if(v!==null)ss.value=v;}catch(e){}}}
 
   tbody.innerHTML=names.map(name=>{
     const emp=empData[name];
@@ -5208,9 +5268,14 @@ function renderDailySchedule(filtered){
       if(!hrs)return`<td style="color:#334155">—</td>`;
       return`<td style="color:${color};font-weight:600">${hrs.toFixed(1)}</td>`;
     }).join('');
-    return`<tr><td style="color:#c8d8f0">${name}</td><td style="color:${color}">${roleShort(emp.role)}</td>${cells}</tr>`;
+    const stt=(window.stStatus||{})[name]||'active';
+    const badge=stt==='new'?' <span style="color:#78c3a5;font-size:9.5px">new</span>':stt==='transfer'?' <span style="color:#d9c86a;font-size:9.5px">transferred</span>':stt==='left'?' <span style="color:#e08a82;font-size:9.5px">left</span>':'';
+    return`<tr data-name="${name}" data-role="${emp.role}" data-loc="${emp.loc}" data-status="${stt}"><td style="color:#c8d8f0">${name}${badge}</td><td style="color:${color}">${roleShort(emp.role)}</td>${cells}</tr>`;
   }).join('');
+  // open on the most recent days
+  const sc=document.getElementById('schedule-scroll');if(sc)requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth;});
 }
+function schSortBy(c){const s=window.schSort||{col:'role',dir:1};window.schSort={col:c,dir:s.col===c?-s.dir:1};if(typeof renderStaff==='function')renderStaff();}
 
 
 // ===== Time & Staff: hours structure (experienced / new after coefficient / adaptation loss / non-productive) =====
@@ -5234,7 +5299,8 @@ function flowTip(ctx,labels,wkKeys,hireN,leaveN){
   x=Math.max(8,x);y=Math.max(8,Math.min(y,window.innerHeight-hh-8));
   el.style.left=x+'px';el.style.top=y+'px';
 }
-function renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax){
+function renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax,G){
+  G=G||'weekly';
   const cv=document.getElementById('stHoursChart'),wrap=document.getElementById('st-scroll-hours');if(!cv)return;
   const DAY=864e5;
   const ws=dt=>{const d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d;};
@@ -5252,9 +5318,9 @@ function renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax){
     const L=((W[k]=W[k]||{})[loc]=W[k]?.[loc]||{});L[n]=(L[n]||0)+h;
   });
   const quotaOf=loc=>{const x=(typeof PM_LOCS!=='undefined'?PM_LOCS:[]).find(a=>a[0]===loc);return x?pmN('pm-q-'+x[1],x[3]):0;};
-  const res=wkKeys.map(k=>{
-    const o={exp:0,neu:0,loss:0,non:0,tot:0};
-    const wsDt=wkMap[k]?wkMap[k].ws:new Date(k+'T00:00:00');const isoWk=getISOWeek(wsDt);
+  const weekRes=Object.keys(W).sort().map(k=>{
+    const o={exp:0,neu:0,loss:0,non:0,tot:0,k};
+    const wsDt=new Date(k+'T00:00:00');const isoWk=getISOWeek(wsDt);o.b=staffKey(wsDt,G);
     Object.entries(W[k]||{}).forEach(([loc,P])=>{
       let expSum=0,expN=0,expH=0;
       Object.entries(P).forEach(([n,h])=>{
@@ -5271,8 +5337,10 @@ function renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax){
     });
     o.eff=o.exp+o.neu;return o;
   });
-  const labels=wkKeys.map(k=>'CW'+String(getISOWeek(wkMap[k].ws)).padStart(2,'0'));
-  resizeCanvas(cv,wrap,wkKeys.length,true,adaptH(wrap,getHeights(true).h1,2.6));
+  // sum weeks into the selected buckets (week / month / quarter / year)
+  const res=wkKeys.map(k=>{const o={exp:0,neu:0,loss:0,non:0,tot:0,eff:0};weekRes.filter(w=>w.b===k).forEach(w=>{['exp','neu','loss','non','tot','eff'].forEach(f=>o[f]+=w[f]);});return o;});
+  const labels=wkKeys.map(k=>getDisplayLabel(k,G));
+  resizeCanvas(cv,wrap,wkKeys.length,true,adaptH(wrap,getHeights(true).h1+20,1.6));
   if(window.stHoursInst){window.stHoursInst.destroy();window.stHoursInst=null;}
   const r0=v=>Math.round(v);
   const totPlugin={id:'stHrsTot',afterDatasetsDraw(ch){const ctx=ch.ctx;const m=ch.getDatasetMeta(3);if(!m)return;ctx.save();ctx.font='bold 10px -apple-system,sans-serif';ctx.fillStyle='#c8d8f0';ctx.textAlign='center';ctx.textBaseline='bottom';
@@ -5280,21 +5348,75 @@ function renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax){
     const lm=ch.getDatasetMeta(4);ctx.fillStyle='#e6c27e';ctx.textBaseline='top';
     lm.data.forEach((pt,i)=>{const v=res[i].eff;if(!v||v>=res[i].tot*0.98)return;ctx.fillText(fmtTop(v),pt.x,pt.y+6);});ctx.restore();}};
   window.stHoursInst=new Chart(cv,{data:{labels,datasets:[
-    {type:'bar',label:'Experienced',data:res.map(o=>r0(o.exp)),backgroundColor:'#5a9cc4',stack:'h',maxBarThickness:38,order:2},
-    {type:'bar',label:'New hires (after coefficient)',data:res.map(o=>r0(o.neu)),backgroundColor:'#78c3a5',stack:'h',maxBarThickness:38,order:2},
-    {type:'bar',label:'Adaptation loss',data:res.map(o=>r0(o.loss)),backgroundColor:'#e3ae72',stack:'h',maxBarThickness:38,order:2},
-    {type:'bar',label:'Non-productive',data:res.map(o=>r0(o.non)),backgroundColor:'#a99bd6',stack:'h',maxBarThickness:38,order:2},
+    {type:'bar',label:'Experienced',data:res.map(o=>r0(o.exp)),backgroundColor:c=>stFade('#5a9cc4',c.dataIndex,wkKeys),stack:'h',maxBarThickness:38,order:2},
+    {type:'bar',label:'New hires (after coefficient)',data:res.map(o=>r0(o.neu)),backgroundColor:c=>stFade('#78c3a5',c.dataIndex,wkKeys),stack:'h',maxBarThickness:38,order:2},
+    {type:'bar',label:'Adaptation loss',data:res.map(o=>r0(o.loss)),backgroundColor:c=>stFade('#e3ae72',c.dataIndex,wkKeys),stack:'h',maxBarThickness:38,order:2},
+    {type:'bar',label:'Non-productive',data:res.map(o=>r0(o.non)),backgroundColor:c=>stFade('#a99bd6',c.dataIndex,wkKeys),stack:'h',maxBarThickness:38,order:2},
     {type:'line',label:'Effective productive hours',data:res.map(o=>r0(o.eff)),borderColor:'#e6c27e',backgroundColor:'#e6c27e',borderWidth:2,pointRadius:3,tension:.25,order:1}]},
     plugins:[totPlugin],
-    options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:22,right:10}},interaction:{mode:'index',intersect:false},
+    options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:22,right:10}},interaction:{mode:'index',intersect:false},onClick:(ev,els)=>{if(els&&els.length)stSelectPeriod(wkKeys[els[0].index]);},
       plugins:{legend:{display:false},tooltip:{...tt,callbacks:{label:c=>{const t=res[c.dataIndex].tot;return ` ${c.dataset.label}: ${c.parsed.y.toLocaleString()} h`+(t&&c.dataset.type==='bar'?` (${Math.round(c.parsed.y/t*100)}%)`:'');},
         footer:it=>{const o=res[it[0].dataIndex];return ` ${window.tr?tr('Total'):'Total'}: ${r0(o.tot).toLocaleString()} h · ${window.tr?tr('effective'):'effective'} ${o.tot?Math.round(o.eff/o.tot*100):0}%`;}}}},
       scales:{x:{...ax,stacked:true},y:{...ax,stacked:true,beginAtZero:true,grace:'10%',ticks:{...ax.ticks,callback:v=>fmtTop(v)}}}}});
   wrap.scrollLeft=wrap.scrollWidth;
 }
 
+// ---- Time & Staff: shared tooltip, period highlight, person highlight, table sorting ----
+function stFade(c,i,keys){const k=window.stSelKey;if(!k||!keys||keys[i]===k)return c;
+  const h=c.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return `rgba(${r},${g},${b},0.22)`;}
+function stSelectPeriod(k){window.stSelKey=window.stSelKey===k?null:k;
+  [window.stHeadInst,window.stFlowInst,window.stHoursInst].forEach(c=>{try{c&&c.update('none');}catch(e){}});}
+function stTipEl(id){let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;document.body.appendChild(el);}return el;}
+function stChartTip(ctx,htmlFor){
+  const el=stTipEl('st-flow-tip');const t=ctx.tooltip;
+  if(!t||t.opacity===0||!t.dataPoints||!t.dataPoints.length){el.style.opacity=0;return;}
+  el.innerHTML=htmlFor(t.dataPoints[0].dataIndex);
+  const r=ctx.chart.canvas.getBoundingClientRect();el.style.opacity=1;
+  const w=el.offsetWidth,hh=el.offsetHeight;let x=r.left+t.caretX+14,y=r.top+t.caretY-hh/2;
+  if(x+w>window.innerWidth-8)x=r.left+t.caretX-w-14;
+  x=Math.max(8,x);y=Math.max(8,Math.min(y,window.innerHeight-hh-8));el.style.left=x+'px';el.style.top=y+'px';
+}
+function stBindKpiTip(card,getHtml){if(!card||card._tipB)return;card._tipB=1;
+  card.addEventListener('mouseenter',()=>{const h=getHtml();if(!h)return;const el=stTipEl('st-kpi-tip');el.innerHTML=h;el.style.display='block';
+    const r=card.getBoundingClientRect(),w=el.offsetWidth,hh=el.offsetHeight;
+    let x=Math.max(8,Math.min(window.innerWidth-w-8,r.left));let y=r.bottom+8;if(y+hh>window.innerHeight-8)y=Math.max(8,r.top-hh-8);
+    el.style.left=x+'px';el.style.top=y+'px';});
+  card.addEventListener('mouseleave',()=>{const el=document.getElementById('st-kpi-tip');if(el)el.style.display='none';});}
+function stSelectPerson(name){window.stSelName=window.stSelName===name?null:name;stApplyPersonSel(true);}
+function stApplyPersonSel(scroll){const n=window.stSelName;
+  document.querySelectorAll('#tab-staff tr[data-name]').forEach(tr=>tr.classList.toggle('st-sel',!!n&&tr.dataset.name===n));
+  if(n&&scroll){const tr=[...document.querySelectorAll('#schedule-tbody tr[data-name]')].find(x=>x.dataset.name===n&&x.style.display!=='none');
+    const sc=document.getElementById('schedule-scroll');if(tr&&sc){const head=sc.querySelector('thead');sc.scrollTop=tr.offsetTop-(head?head.offsetHeight:0)-sc.clientHeight/3;}}}
+document.addEventListener('click',e=>{const tr=e.target.closest&&e.target.closest('#tab-staff tr[data-name]');if(tr)stSelectPerson(tr.dataset.name);});
+// sortable tables: click a header to sort, again to reverse; state kept across re-renders
+function stCellVal(td){if(!td)return'';const v=td.dataset.v;if(v!==undefined)return isNaN(+v)?v:+v;
+  const t=td.textContent.trim();const m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return new Date(+m[3],+m[1]-1,+m[2]).getTime();
+  const num=parseFloat(t.replace(/[^\d.\-]/g,''));return /^[\-\d.,]+\s*[a-zа-я%]*$/i.test(t)&&!isNaN(num)?num:t.toLowerCase();}
+function stSortTable(tbl){const st=tbl._sort;if(!st)return;const tb=tbl.tBodies[0];
+  const rows=[...tb.rows].filter(r=>r.cells.length>1);
+  rows.sort((a,b)=>{const x=stCellVal(a.cells[st.col]),y=stCellVal(b.cells[st.col]);const c=(typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y));return st.dir*c;});
+  rows.forEach(r=>tb.appendChild(r));
+  [...tbl.tHead.rows[0].cells].forEach((th,i)=>{const ar=th.querySelector('.s-ar');if(ar)ar.remove();if(i===st.col)th.insertAdjacentHTML('beforeend',`<span class="s-ar">${st.dir>0?'▲':'▼'}</span>`);});}
+function stInitSort(){document.querySelectorAll('#tab-staff table.st-sortable').forEach(tbl=>{
+  [...tbl.tHead.rows[0].cells].forEach((th,i)=>{if(!th.textContent.trim())return;th.dataset.sort='1';
+    if(th._sb)return;th._sb=1;th.addEventListener('click',()=>{const st=tbl._sort;tbl._sort={col:i,dir:st&&st.col===i?-st.dir:(i===0?1:-1)};stSortTable(tbl);});});
+  if(tbl._sort)stSortTable(tbl);});}
+function staffKey(dt,g){
+  const mon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate());mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const th=new Date(mon);th.setDate(mon.getDate()+3);
+  if(g==='yearly')return String(dt.getFullYear());
+  if(g==='weekly')return th.getFullYear()+String(getISOWeek(dt)).padStart(2,'0');
+  const m=th.getMonth()+1;
+  if(g==='monthly')return th.getFullYear()+'-'+String(m).padStart(2,'0');
+  return th.getFullYear()+'-Q'+(Math.floor((m-1)/3)+1);
+}
 function renderStaff(){
-  const{years,locs,isDaily,dateFrom,dateTo}=getFilters();
+  const{years,locs,isDaily,dateFrom,dateTo,gran,selectedPeriods}=getFilters();
+  const GR=isDaily?'weekly':gran;
+  {const per={weekly:'week',monthly:'month',quarterly:'quarter',yearly:'year'}[GR];
+   document.getElementById('st-t-head').textContent='Headcount by '+per+' — people who worked, by location';
+   document.getElementById('st-t-flow').textContent='New hires vs leavers by '+per;
+   document.getElementById('st-t-hours').textContent='Hours structure by '+per+' — where the hours go';}
 
   // Get selected location names as they appear in Time sheet
   const selectedLocCbs = Array.from(document.querySelectorAll('.loc-cb')).filter(c=>c.checked);
@@ -5305,6 +5427,8 @@ function renderStaff(){
     const pd=parseDate(r.date); if(!pd) return false;
     if(!years.includes(pd.y)) return false;
     if(isDaily){if(dateFrom&&pd.str<dateFrom)return false;if(dateTo&&pd.str>dateTo)return false;}
+    // period filter (selected weeks / months / quarters / years in the header)
+    if(!isDaily&&selectedPeriods&&!selectedPeriods.has(staffKey(pd.dt,GR)))return false;
     // Week filter
     if(allWeeks.length > 0 && selectedWeeks.size < allWeeks.length){
       const yw = getRowYW(r);
@@ -5330,27 +5454,55 @@ function renderStaff(){
   const base=timeData.filter(r=>{const m=mapLocName(r.locationName);return m&&locs.includes(m)&&parseDate(r.date)&&String(r.employeeName||'').trim();});
   if(!base.length)return;
   let REF=null,START=null;
+  // whole network (all locations): first/last shift per person and per location -> transfers vs real leavers / new hires
+  const G={};
+  timeData.forEach(r=>{
+    const name=String(r.employeeName||'').trim();const pd=parseDate(r.date);const loc=mapLocName(r.locationName);
+    if(!name||!pd||!loc)return;
+    if(!REF||pd.dt>REF)REF=pd.dt;
+    if(!START||pd.dt<START)START=pd.dt;
+    const g=G[name]||(G[name]={first:pd.dt,last:pd.dt,firstLoc:loc,lastLoc:loc,firstAt:{},lastAt:{},shifts:[]});
+    if(pd.dt<g.first){g.first=pd.dt;g.firstLoc=loc;}
+    if(pd.dt>=g.last){g.last=pd.dt;g.lastLoc=loc;}
+    if(!g.firstAt[loc]||pd.dt<g.firstAt[loc])g.firstAt[loc]=pd.dt;
+    if(!g.lastAt[loc]||pd.dt>g.lastAt[loc])g.lastAt[loc]=pd.dt;
+    g.shifts.push([pd.dt,loc]);
+  });
   const emp={};
   base.forEach(r=>{
     const name=String(r.employeeName).trim(),pd=parseDate(r.date),h=toNum(r.totalHours);
-    if(!REF||pd.dt>REF)REF=pd.dt;
-    if(!START||pd.dt<START)START=pd.dt;
-    const e=emp[name]||(emp[name]={name,first:pd.dt,last:pd.dt,loc:null,hours:0,days:{}});
+    const e=emp[name]||(emp[name]={name,first:pd.dt,last:pd.dt,loc:null,role:'',hours:0,days:{}});
     if(pd.dt<e.first)e.first=pd.dt;
-    if(pd.dt>=e.last){e.last=pd.dt;e.loc=mapLocName(r.locationName);}
+    if(pd.dt>=e.last){e.last=pd.dt;e.loc=mapLocName(r.locationName);e.role=String(r.role||'').trim()||e.role;}
     e.hours+=h;
     const k=dkey(pd.dt);e.days[k]=(e.days[k]||0)+h;
   });
   const list=Object.values(emp);
+  list.forEach(e=>{const g=G[e.name];e.g=g;e.lFirst=e.first;if(g)e.first=g.first;}); // tenure/adaptation counted from the first shift anywhere
   const ago=dt=>Math.round((REF-dt)/DAY);
   const abbr=l=>LOC_ABBR[l]||(l||'').slice(0,3).toUpperCase();
-  // people present at the very start of the data are not "new hires"
-  const isNewCandidate=e=>(e.first-START)/DAY>14;
+  const T=(en,u)=>document.documentElement.lang==='uk'?u:en;
+  // people present at the very start of the data are not "new hires"; a person who came from another location is a transfer, not a new hire
+  const isNewCandidate=e=>e.g&&(e.g.first-START)/DAY>14&&locs.includes(e.g.firstLoc);
+  // real leaver: no shift at ANY location for 3+ weeks (last shift was in the selected locations)
+  const isLeaver=e=>e.g&&ago(e.g.last)>=INACTIVE_DAYS&&locs.includes(e.g.lastLoc);
+  // transfer out: stopped in the selected locations but kept working elsewhere afterwards
+  const isTransferOut=e=>e.g&&ago(e.last)>=INACTIVE_DAYS&&e.g.last>e.last&&!locs.includes(e.g.lastLoc);
+  const transferIns=[];// {e,dt,from}
+  list.forEach(e=>{const g=e.g;if(!g)return;
+    locs.forEach(l=>{const fa=g.firstAt[l];if(!fa||(fa-g.first)/DAY<=14)return;
+      let prev=null;g.shifts.forEach(([d,lc])=>{if(d<fa&&lc!==l&&(!prev||d>prev[0]))prev=[d,lc];});
+      if(prev)transferIns.push({e,dt:fa,from:prev[1],to:l});});});
+  const statusOf=e=>{if(isLeaver(e))return'left';if(isTransferOut(e))return'transfer';
+    if(isNewCandidate(e)&&getAdaptationWeight(Math.floor((REF-e.first)/(7*DAY)))<1)return'new';return ago(e.last)<INACTIVE_DAYS?'active':'left';};
+  window.stStatus={};list.forEach(e=>{window.stStatus[e.name]=statusOf(e);});
 
   const active=list.filter(e=>ago(e.last)<14);
   const newHires=list.filter(e=>isNewCandidate(e)&&ago(e.first)<=84).sort((a,b)=>b.first-a.first);
-  const leaversAll=list.filter(e=>ago(e.last)>=INACTIVE_DAYS);
-  const leavers=leaversAll.filter(e=>ago(e.last)<=70).sort((a,b)=>a.last-b.last).reverse();
+  const leaversAll=list.filter(isLeaver);
+  const leavers=leaversAll.filter(e=>ago(e.g.last)<=70).sort((a,b)=>a.last-b.last).reverse();
+  const transfersOut=list.filter(isTransferOut);
+  const transfersRecent=transfersOut.filter(e=>ago(e.last)<=70).sort((a,b)=>b.last-a.last);
 
   // ---------- KPI ----------
   const startWin=new Date(REF.getTime()-27*DAY);
@@ -5381,16 +5533,19 @@ function renderStaff(){
   filtered.forEach(r=>{
     const pd=parseDate(r.date);const loc=mapLocName(r.locationName);const name=String(r.employeeName||'').trim();
     if(!pd||!loc||!name)return;
-    const ws=weekStart(pd.dt),k=dkey(ws);
-    const o=wkMap[k]||(wkMap[k]={ws,sets:{}});
+    const ws=weekStart(pd.dt),k=staffKey(pd.dt,GR);
+    const o=wkMap[k]||(wkMap[k]={ws,sets:{},hrs:{}});if(ws<o.ws)o.ws=ws;
     (o.sets[loc]||(o.sets[loc]=new Set())).add(name);
+    const hl=o.hrs[loc]||(o.hrs[loc]={});hl[name]=(hl[name]||0)+toNum(r.totalHours);
   });
   const wkKeys=Object.keys(wkMap).sort();
-  const wkLabel=k=>'CW'+String(getISOWeek(wkMap[k].ws)).padStart(2,'0');
+  if(window.stSelKey&&!wkKeys.includes(window.stSelKey))window.stSelKey=null;
+  const wkLabel=k=>getDisplayLabel(k,GR);
   const labels=wkKeys.map(wkLabel);
   const locOrder=locs.filter(l=>wkKeys.some(k=>wkMap[k].sets[l]));
+  const selCol=(c)=>ctx=>stFade(c,ctx.dataIndex,wkKeys);
   const dsHead=locOrder.map((l,i)=>({type:'bar',label:abbr(l),data:wkKeys.map(k=>wkMap[k].sets[l]?wkMap[k].sets[l].size:0),
-    backgroundColor:ST_COLORS[i%ST_COLORS.length],stack:'h',maxBarThickness:38}));
+    backgroundColor:selCol(ST_COLORS[i%ST_COLORS.length]),stack:'h',maxBarThickness:38}));
   const totals=wkKeys.map(k=>{const all=new Set();Object.values(wkMap[k].sets).forEach(s=>s.forEach(n=>all.add(n)));return all.size;});
   const totalsPlugin={id:'stTotals',afterDatasetsDraw(chart){
     const ctx=chart.ctx;const m=chart.getDatasetMeta(chart.data.datasets.length-1);if(!m)return;
@@ -5403,57 +5558,90 @@ function renderStaff(){
   const tt={backgroundColor:'rgba(11,17,33,0.94)',borderColor:'rgba(255,255,255,0.14)',borderWidth:1,cornerRadius:12,padding:12,titleColor:'#fff',bodyColor:'#c8d8f0'};
   const ax={ticks:{color:'#8a9dba',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'},border:{color:'rgba(255,255,255,0.08)'}};
   const SH=getHeights(true).h1;
+  // headcount tooltip: who worked in the period (hours, new hires marked)
+  const hireThrS=new Date((document.getElementById('wf-hire-date')?.value||'2026-03-01')+'T00:00:00');
+  const headTipHtml=i=>{
+    const k=wkKeys[i],o=wkMap[k];const multi=Object.keys(o.sets).length>1;const MAX=multi?10:40;
+    let html=`<div class="ft-h">${labels[i]} · ${T('people who worked','людей працювало')}: ${totals[i]}</div>`;
+    locOrder.forEach(l=>{const hl=o.hrs[l];if(!hl)return;
+      const arr=Object.entries(hl).sort((a,b)=>b[1]-a[1]);
+      if(multi)html+=`<div class="ft-s">${abbr(l)} (${arr.length})</div>`;
+      html+='<div class="ft-g">'+arr.slice(0,MAX).map(([n,h])=>{const e=emp[n];let tag='';
+        if(e&&isNewCandidate(e)&&e.first>=hireThrS){const wn=Math.floor((o.ws-weekStart(e.first))/(7*DAY))+1;const c=getAdaptationWeight(Math.max(0,wn-1));if(c<1)tag=` <span style="color:#78c3a5">${T('new','новачок')} · ${T('wk','тиж')} ${Math.max(1,wn)}</span>`;}
+        return `<div>• ${n} <span class="ft-m">${Math.round(h)}${T('h','г')}</span>${tag}</div>`;}).join('')+'</div>';
+      if(arr.length>MAX)html+=`<div class="ft-m">+ ${arr.length-MAX} ${T('more','ще')}</div>`;});
+    return html;};
   const cHead=document.getElementById('stHeadChart'),sHead=document.getElementById('st-scroll-head');
   resizeCanvas(cHead,sHead,wkKeys.length,true,adaptH(sHead,SH,1.7));
   if(window.stHeadInst){window.stHeadInst.destroy();window.stHeadInst=null;}
+  const onSel=(ev,els)=>{if(els&&els.length)stSelectPeriod(wkKeys[els[0].index]);};
   window.stHeadInst=new Chart(cHead,{data:{labels,datasets:dsHead},plugins:[totalsPlugin],
-    options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:22,right:10}},interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{...tt,callbacks:{footer:items=>' '+(window.tr?tr('Total'):'Total')+': '+totals[items[0].dataIndex]}}},
+    options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:22,right:10}},interaction:{mode:'index',intersect:false},onClick:onSel,
+      plugins:{legend:{display:false},tooltip:{enabled:false,external:ctx=>stChartTip(ctx,i=>headTipHtml(i))}},
       scales:{x:{...ax,stacked:true},y:{...ax,stacked:true,beginAtZero:true,ticks:{...ax.ticks,precision:0}}}}});
   document.getElementById('st-head-legend').innerHTML=locOrder.map((l,i)=>`<span class="leg-item"><span class="leg-box" style="background:${ST_COLORS[i%ST_COLORS.length]}"></span>${abbr(l)}</span>`).join('');
 
-  // ---------- hires vs leavers by week ----------
-  const hireW={},leaveW={},hireN={},leaveN={};
+  // ---------- hires vs leavers vs transfers ----------
+  const hireW={},leaveW={},hireN={},leaveN={},tinW={},toutW={},tinN={},toutN={};
+  const push=(W,N,k,txt)=>{W[k]=(W[k]||0)+1;(N[k]=N[k]||[]).push(txt);};
   list.forEach(e=>{
-    if(isNewCandidate(e)){const k=dkey(weekStart(e.first));hireW[k]=(hireW[k]||0)+1;(hireN[k]=hireN[k]||[]).push(e.name+' ('+abbr(e.loc)+')');}
-    if(ago(e.last)>=INACTIVE_DAYS){const k=dkey(weekStart(e.last));leaveW[k]=(leaveW[k]||0)+1;(leaveN[k]=leaveN[k]||[]).push(e.name+' ('+abbr(e.loc)+')');}
+    if(isNewCandidate(e))push(hireW,hireN,staffKey(e.first,GR),e.name+' ('+abbr(e.g.firstLoc)+')');
+    if(isLeaver(e))push(leaveW,leaveN,staffKey(e.g.last,GR),e.name+' ('+abbr(e.g.lastLoc)+')');
+    else if(isTransferOut(e))push(toutW,toutN,staffKey(e.last,GR),e.name+' '+abbr(e.loc)+' → '+abbr(e.g.lastLoc));
   });
-  const nameList=arr=>{if(!arr||!arr.length)return[];const max=14;const out=arr.slice(0,max).map(n=>'   • '+n);if(arr.length>max)out.push('   + '+(arr.length-max)+' …');return out;};
+  transferIns.forEach(t=>push(tinW,tinN,staffKey(t.dt,GR),t.e.name+' '+abbr(t.to)+' ← '+abbr(t.from)));
   const cFlow=document.getElementById('stFlowChart'),sFlow=document.getElementById('st-scroll-flow');
   resizeCanvas(cFlow,sFlow,wkKeys.length,true,adaptH(sFlow,SH,1.7));
   if(window.stFlowInst){window.stFlowInst.destroy();window.stFlowInst=null;}
   const flowLabels={id:'stFlowLabels',afterDatasetsDraw(chart){
-    const ctx=chart.ctx;ctx.save();ctx.font='bold 10px -apple-system,sans-serif';ctx.fillStyle='#c8d8f0';ctx.textAlign='center';
-    chart.data.datasets.forEach((d,di)=>{const meta=chart.getDatasetMeta(di);if(meta.hidden)return;
-      meta.data.forEach((el,i)=>{const v=d.data[i];if(!v)return;
-        if(v>0){ctx.textBaseline='bottom';ctx.fillText(v,el.x,Math.min(el.y,el.base)-4);}
-        else{ctx.textBaseline='top';ctx.fillText(Math.abs(v),el.x,Math.max(el.y,el.base)+4);}});});
+    const ctx=chart.ctx;ctx.save();ctx.font='bold 10px -apple-system,sans-serif';ctx.textAlign='center';
+    wkKeys.forEach((k,i)=>{let top=Infinity,bot=-Infinity,x=null;
+      chart.data.datasets.forEach((d,di)=>{const el=chart.getDatasetMeta(di).data[i];const v=d.data[i];if(!el||!v)return;x=el.x;
+        if(v>0)top=Math.min(top,el.y);else bot=Math.max(bot,el.y);
+        if(Math.abs(el.y-el.base)>=13){ctx.fillStyle='#0f1729';ctx.textBaseline='middle';ctx.fillText(Math.abs(v),el.x,(el.y+el.base)/2);}});
+      ctx.fillStyle='#c8d8f0';
+      const up=(hireW[k]||0)+(tinW[k]||0),dn=(leaveW[k]||0)+(toutW[k]||0);
+      if(x!==null&&up){ctx.textBaseline='bottom';ctx.fillText(up,x,top-4);}
+      if(x!==null&&dn){ctx.textBaseline='top';ctx.fillText(dn,x,bot+4);}});
     ctx.restore();}};
+  const TRC='#d9c86a';
   window.stFlowInst=new Chart(cFlow,{data:{labels,datasets:[
-      {type:'bar',label:'New hires',data:wkKeys.map(k=>hireW[k]||0),backgroundColor:'#78c3a5',stack:'f',maxBarThickness:30},
-      {type:'bar',label:'Leavers',data:wkKeys.map(k=>-(leaveW[k]||0)),backgroundColor:'#e08a82',stack:'f',maxBarThickness:30}]},
+      {type:'bar',label:'New hires',data:wkKeys.map(k=>hireW[k]||0),backgroundColor:selCol('#78c3a5'),stack:'f',maxBarThickness:30},
+      {type:'bar',label:'Transfers',data:wkKeys.map(k=>tinW[k]||0),backgroundColor:selCol(TRC),stack:'f',maxBarThickness:30},
+      {type:'bar',label:'Leavers',data:wkKeys.map(k=>-(leaveW[k]||0)),backgroundColor:selCol('#e08a82'),stack:'f',maxBarThickness:30},
+      {type:'bar',label:'Transfers',data:wkKeys.map(k=>-(toutW[k]||0)),backgroundColor:selCol(TRC),stack:'f',maxBarThickness:30}]},
     plugins:[flowLabels],
-    options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:18,bottom:16,right:10}},interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{enabled:false,external:ctx=>flowTip(ctx,labels,wkKeys,hireN,leaveN)}},
+    options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:18,bottom:16,right:10}},interaction:{mode:'index',intersect:false},onClick:onSel,
+      plugins:{legend:{display:false},tooltip:{enabled:false,external:ctx=>stChartTip(ctx,i=>{const k=wkKeys[i];
+        const grid=a=>a&&a.length?`<div class="ft-g">${a.map(n=>`<div>• ${n}</div>`).join('')}</div>`:'';
+        const sec=(col,lab,a)=>a&&a.length?`<div class="ft-s" style="color:${col}">${lab}: ${a.length}</div>${grid(a)}`:'';
+        const body=sec('#78c3a5',T('New hires','Новачки'),hireN[k])+sec('#e08a82',T('Leavers','Звільнені'),leaveN[k])+sec(TRC,T('Transferred in','Переведені сюди'),tinN[k])+sec(TRC,T('Transferred out','Переведені звідси'),toutN[k]);
+        return `<div class="ft-h">${labels[i]}</div>`+(body||`<div class="ft-m">${T('No changes','Без змін')}</div>`);})}},
       scales:{x:{...ax,stacked:true},y:{...ax,stacked:true,grace:'18%',ticks:{...ax.ticks,precision:0,callback:v=>Math.abs(v)}}}}});
+  window.stWkKeys=wkKeys;
+  sHead.scrollLeft=sHead.scrollWidth;sFlow.scrollLeft=sFlow.scrollWidth;
 
-  try{renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax);}catch(e){console.error('hours structure',e);}
+  try{renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax,GR);}catch(e){console.error('hours structure',e);}
 
   // ---------- tables ----------
   const weeksSince=e=>Math.floor((REF-e.first)/(7*DAY));
+  const nameTd=e=>`<td style="color:#c8d8f0">${e.name}</td>`;
   document.getElementById('st-new-tbody').innerHTML=newHires.length?newHires.map(e=>{
     const ws=weeksSince(e),ad=Math.round(getAdaptationWeight(ws)*100);
     const hpw=e.hours/Math.max(1,ws+1);
     const adc=ad>=90?'#78c3a5':ad>=70?'#e3ae72':'#e08a82';
-    return `<tr><td style="color:#c8d8f0">${e.name}</td><td style="color:#7a8daa">${abbr(e.loc)}</td><td>${fmt(e.first)}</td><td style="text-align:right">${ws+1}</td><td style="text-align:right;color:${adc}">${ad}%</td><td style="text-align:right;color:#7fc8d8">${hpw.toFixed(1)}</td></tr>`;
+    return `<tr data-name="${e.name}">${nameTd(e)}<td style="color:#7a8daa">${abbr(e.loc)}</td><td>${fmt(e.first)}</td><td style="text-align:right">${ws+1}</td><td style="text-align:right;color:${adc}">${ad}%</td><td style="text-align:right;color:#7fc8d8">${hpw.toFixed(1)}</td></tr>`;
   }).join(''):'<tr><td colspan="6" style="color:#6a7d9a;padding:14px 8px;">No new hires in the last 12 weeks</td></tr>';
 
-  document.getElementById('st-left-tbody').innerHTML=leavers.length?leavers.map(e=>{
-    const ten=Math.max(1,Math.round((e.last-e.first)/(7*DAY)));
-    return `<tr><td style="color:#c8d8f0">${e.name}</td><td style="color:#7a8daa">${abbr(e.loc)}</td><td>${fmt(e.last)}</td><td style="text-align:right;color:#e08a82">${ago(e.last)}d</td><td style="text-align:right">${ten}w</td><td style="text-align:right;color:#7fc8d8">${e.hours.toFixed(0)}h</td></tr>`;
-  }).join(''):'<tr><td colspan="6" style="color:#6a7d9a;padding:14px 8px;">Nobody left in the last 10 weeks</td></tr>';
+  const leftRows=leavers.map(e=>{
+    const ten=Math.max(1,Math.round((e.g.last-e.first)/(7*DAY)));
+    return `<tr data-name="${e.name}">${nameTd(e)}<td style="color:#7a8daa">${abbr(e.g.lastLoc)}</td><td>${fmt(e.g.last)}</td><td style="text-align:right;color:#e08a82" data-v="${ago(e.g.last)}">${ago(e.g.last)}d</td><td style="text-align:right" data-v="${ten}">${ten}w</td><td style="text-align:right;color:#7fc8d8" data-v="${e.hours.toFixed(0)}">${e.hours.toFixed(0)}h</td></tr>`;});
+  const trRows=transfersRecent.map(e=>{
+    const ten=Math.max(1,Math.round((e.last-e.lFirst)/(7*DAY)));
+    return `<tr data-name="${e.name}" class="st-transfer"><td>${e.name} <span style="color:#d9c86a;font-size:10px">→ ${abbr(e.g.lastLoc)}</span></td><td>${abbr(e.loc)}</td><td>${fmt(e.last)}</td><td style="text-align:right" data-v="${ago(e.last)}">${ago(e.last)}d</td><td style="text-align:right" data-v="${ten}">${ten}w</td><td style="text-align:right" data-v="${e.hours.toFixed(0)}">${e.hours.toFixed(0)}h</td></tr>`;});
+  document.getElementById('st-left-tbody').innerHTML=(leftRows.length||trRows.length)?leftRows.join('')+trRows.join(''):'<tr><td colspan="6" style="color:#6a7d9a;padding:14px 8px;">Nobody left in the last 10 weeks</td></tr>';
   const older=leaversAll.length-leavers.length;
-  document.getElementById('st-left-older').textContent=older>0?`+ ${older} earlier (last shift more than 10 weeks ago)`:'';
+  document.getElementById('st-left-older').innerHTML=(older>0?`+ ${older} ${T('earlier (last shift more than 10 weeks ago)','раніше (остання зміна понад 10 тижнів тому)')}`:'')+(trRows.length?`${older>0?' · ':''}<span style="color:#d9c86a">${T('grey rows = transferred to another location, not counted as leavers','сірі рядки = переведені на іншу локацію, у звільнені не рахуються')}</span>`:'');
 
   // workload: last 28 days
   const load=active.map(e=>{
@@ -5462,17 +5650,40 @@ function renderStaff(){
       const d=new Date(startWin.getTime()+i*DAY);const h=e.days[dkey(d)]||0;
       if(h>0){tot+=h;days++;streak++;best=Math.max(best,streak);}else streak=0;
     }
-    return {name:e.name,loc:e.loc,hpw:tot/4,days,best};
+    return {name:e.name,loc:e.loc,role:e.role,hpw:tot/4,days,best};
   }).sort((a,b)=>b.hpw-a.hpw);
   const maxH=load.length?load[0].hpw||1:1;
   document.getElementById('st-load-tbody').innerHTML=load.map(x=>{
     const sc=x.best>=7?'#e08a82':x.best>=6?'#e3ae72':'#8a9dba';
-    return `<tr><td style="color:#c8d8f0">${x.name}</td><td style="color:#7a8daa">${abbr(x.loc)}</td><td style="text-align:right;color:#7fc8d8;font-weight:500">${x.hpw.toFixed(1)}</td>
+    return `<tr data-name="${x.name}"><td style="color:#c8d8f0">${x.name}</td><td style="color:#7a8daa">${abbr(x.loc)}</td><td style="text-align:right;color:#7fc8d8;font-weight:500">${x.hpw.toFixed(1)}</td>
       <td style="padding:0 8px"><div style="background:rgba(255,255,255,.06);border-radius:3px;height:6px"><div style="background:#5a9cc4;border-radius:3px;height:6px;width:${Math.round(x.hpw/maxH*100)}%"></div></div></td>
       <td style="text-align:right">${x.days}</td><td style="text-align:right;color:${sc}">${x.best}</td></tr>`;
   }).join('');
+  // bar column of the workload table is not sortable
+  {const th=document.querySelector('#st-load-table thead th:nth-child(4)');if(th)th.textContent='';}
+  stInitSort();
 
-  renderDailySchedule(filtered);applyScheduleSearch();
+  // ---------- KPI card tooltips ----------
+  const roleS=r=>({'Forklift Operator':'FO','Supervisor / Forklift Operator':'Sup/FO','Local Manager / Forklift Operator':'LM/FO'}[r]||r||'—');
+  window.stKpi={
+    active:()=>{const by={};active.forEach(e=>{const l=abbr(e.loc);(by[l]=by[l]||{n:0,r:{}});by[l].n++;const r=roleS(e.role);by[l].r[r]=(by[l].r[r]||0)+1;});
+      return `<div class="ft-h">${T('Active now','Зараз активні')}: ${active.length}</div>`+Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([l,o])=>`<div><b>${l}: ${o.n}</b> <span class="ft-m">(${Object.entries(o.r).sort((a,b)=>b[1]-a[1]).map(([r,c])=>r+' '+c).join(', ')})</span></div>`).join('')+`<div class="ft-m" style="margin-top:6px">${T('worked in the last 2 weeks','працювали за останні 2 тижні')}</div>`;},
+    newh:()=>{const a=newHires.filter(e=>ago(e.first)<=28),b=newHires.filter(e=>ago(e.first)>28);
+      const row=e=>{const ws=weeksSince(e),ad=Math.round(getAdaptationWeight(ws)*100);return `<div>• ${e.name} <span class="ft-m">· ${abbr(e.loc)} · ${fmt(e.first)} · ${T('wk','тиж')} ${ws+1} (${ad}%)</span></div>`;};
+      return `<div class="ft-h">${T('New hires — last 4 weeks','Новачки — останні 4 тижні')}: ${a.length}</div>`+(a.map(row).join('')||`<div class="ft-m">—</div>`)+(b.length?`<div class="ft-s ft-m">${T('Earlier (5–12 weeks)','Раніше (5–12 тижнів)')}: ${b.length}</div>`+b.map(row).join(''):'');},
+    left:()=>`<div class="ft-h">${T('Left recently','Нещодавно звільнені')}: ${leavers.length}</div>`+(leavers.map(e=>`<div>• ${e.name} <span class="ft-m">· ${abbr(e.g.lastLoc)} · ${fmt(e.g.last)} · ${ago(e.g.last)}${T('d ago','д тому')} · ${T('tenure','стаж')} ${Math.max(1,Math.round((e.g.last-e.first)/(7*DAY)))}${T('w','т')}</span></div>`).join('')||`<div class="ft-m">—</div>`)
+      +(transfersRecent.length?`<div class="ft-s" style="color:#d9c86a">${T('Transferred (not counted)','Переведені (не рахуються)')}: ${transfersRecent.length}</div>`+transfersRecent.map(e=>`<div>• ${e.name} <span class="ft-m">${abbr(e.loc)} → ${abbr(e.g.lastLoc)}</span></div>`).join(''):''),
+    avg:()=>{if(!load.length)return'';const top=load.slice(0,3),bot=load.slice(-3).reverse().filter(x=>!top.includes(x));
+      const row=x=>`<div>• ${x.name} <span class="ft-m">· ${abbr(x.loc)} · ${x.hpw.toFixed(1)} ${T('h/wk','г/тиж')}</span></div>`;
+      return `<div class="ft-h">${T('Hours per week — last 4 weeks','Години на тиждень — останні 4 тижні')}</div><div class="ft-s" style="color:#e3ae72">${T('Most hours','Найбільше годин')}</div>${top.map(row).join('')}`+(bot.length?`<div class="ft-s" style="color:#7fc8d8">${T('Fewest hours','Найменше годин')}</div>${bot.map(row).join('')}`:'');}
+  };
+  stBindKpiTip(document.getElementById('st-card-active'),()=>window.stKpi.active());
+  stBindKpiTip(document.getElementById('st-card-new'),()=>window.stKpi.newh());
+  stBindKpiTip(document.getElementById('st-card-left'),()=>window.stKpi.left());
+  stBindKpiTip(document.getElementById('st-card-avg'),()=>window.stKpi.avg());
+
+  renderDailySchedule(filtered);applyScheduleSearch();stApplyPersonSel(false);
+  stSyncLoadHeight();
 }
 
 // Error toast
@@ -5684,6 +5895,8 @@ async function loadData(){
     if(json.sheets){Object.entries(json.sheets).forEach(([loc,rows])=>{rows.forEach(r=>{r._location=loc;rawData.push(r);});});}
     else if(json.data){rawData=json.data;}
     timeData=json.time||[];
+    // Deputy 'Markham 2' = Markham, IL East
+    timeData.forEach(r=>{const k=String(r.locationName||'').trim().toLowerCase();if(!(k in LOC_NAME_MAP)&&/markham\s*(2|#2|ii)\b/.test(k))r.locationName='Freight Box, Markham East';});
     crossDockData=json.crossDock||[];
     invData.amazon=json.amazon||[];
     invData.hd=json.hd||[];
@@ -5794,7 +6007,7 @@ const D={
 'Active now':'Зараз активні','ACTIVE NOW':'ЗАРАЗ АКТИВНІ','Left recently':'Нещодавно звільнені','LEFT RECENTLY':'НЕЩОДАВНО ЗВІЛЬНЕНІ',
 'Avg hours / person / week':'Сер. годин / людина / тиждень','AVG HOURS / PERSON / WEEK':'СЕР. ГОДИН / ЛЮДИНА / ТИЖДЕНЬ',
 'Headcount by week — people who worked, by location':'Чисельність по тижнях — люди, що працювали, за локаціями',
-'New hires vs leavers by week':'Новачки та звільнені по тижнях','New hires':'Новачки','Leavers':'Звільнені',
+'New hires vs leavers by week':'Новачки та звільнені по тижнях','Transfers':'Переведені','All roles':'Усі ролі','Active':'Активні','Left':'Звільнені','Transferred':'Переведені','All statuses':'Усі статуси','Active + new':'Активні + новачки','new':'новачок','transferred':'переведений','left':'звільнений','New hires vs leavers by month':'Новачки та звільнені по місяцях','New hires vs leavers by quarter':'Новачки та звільнені по кварталах','New hires vs leavers by year':'Новачки та звільнені по роках','Headcount by month — people who worked, by location':'Чисельність по місяцях — люди, що працювали, за локаціями','Headcount by quarter — people who worked, by location':'Чисельність по кварталах — люди, що працювали, за локаціями','Headcount by year — people who worked, by location':'Чисельність по роках — люди, що працювали, за локаціями','Hours structure by month — where the hours go':'Структура годин по місяцях — куди йдуть години','Hours structure by quarter — where the hours go':'Структура годин по кварталах — куди йдуть години','Hours structure by year — where the hours go':'Структура годин по роках — куди йдуть години','New hires':'Новачки','Leavers':'Звільнені',
 'Name':'Ім’я','Loc':'Лок.','Started':'Початок','Adapt':'Адапт.','Hrs/wk':'Год/тиж','Recent leavers':'Нещодавно звільнені',
 'Last shift':'Остання зміна','Ago':'Тому','Tenure':'Стаж','Hours':'Години','Days':'Дні','Streak':'Серія',
 'Streak = most days worked in a row.':'Серія = найбільше днів підряд.',
