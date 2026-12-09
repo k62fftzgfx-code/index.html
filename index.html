@@ -2955,7 +2955,7 @@ function renderInventory() {
   // Chart 1: Time series
   const c1 = document.getElementById('invTimeChart');
   const sw1 = document.getElementById('inv-scroll1');
-  resizeCanvas(c1, sw1, allKeys.length, allKeys.length > 20, H.h1);
+  resizeCanvas(c1, sw1, allKeys.length, allKeys.length > 20, adaptH(sw1,H.h1,2.2));
   if(invTimeInst){invTimeInst.destroy();invTimeInst=null;}
   invTimeInst = new Chart(c1, {
     type: 'bar',
@@ -4107,7 +4107,7 @@ function renderPremium(f){
   const refs=[{v:cfg.thr*100,color:PM_RED,label:Math.round(cfg.thr*100)+'%'},{v:100,color:PM_YEL,label:'100%'},{v:150,color:PM_GRN,label:'150%'}];
   const base={responsive:false,maintainAspectRatio:false,animation:{duration:0},layout:{padding:{top:18,right:14}}};
   // A: completion by period (selected period)
-  {const cv=document.getElementById('pmChartA');resizeCanvas(cv,document.getElementById('scroll-pmA'),locs.length,false,H);
+  {const cv=document.getElementById('pmChartA');resizeCanvas(cv,document.getElementById('scroll-pmA'),locs.length,false,adaptH(document.getElementById('scroll-pmA'),H,1.4));
    const qs=locs.map(l=>all[l].per[pi]||null);
    pmMk('A',cv,{type:'bar',plugins:[pmLabelPlugin,pmRefPlugin],data:{labels:locs.map(abbr),datasets:[{label:t('R/C completion'),data:qs.map(q=>q&&q.comp!==null?+(q.comp*100).toFixed(1):null),
       backgroundColor:qs.map(q=>pmStatusColor(q?q.comp:null)+'cc'),borderColor:qs.map(q=>pmStatusColor(q?q.comp:null)),borderWidth:0,maxBarThickness:56,
@@ -4115,7 +4115,7 @@ function renderPremium(f){
      options:{...base,plugins:{legend:{display:false},pmRefs:{refs},tooltip:{...PM_TT,callbacks:{title:i=>locs[i[0].dataIndex],label:c=>{const q=qs[c.dataIndex];if(!q)return '—';return [` ${t('R/C completion')}: ${pct(q.comp)}`,` ${t('Actual R/C')} ${q.rcAct.toFixed(2)} / ${t('Target R/C')} ${q.rcTgt.toFixed(2)}`,` ${t('points')}: ${q.pts.toFixed(1)}`,` ${t('Weeks')}: ${q.n}/4`];}}}},scales:{x:axis,y:yPct}}});}
   // B: weekly completion lines
   {const wkIdx=[...new Set(locs.flatMap(l=>Object.keys(all[l].weeks).map(Number)))].sort((a,b)=>a-b);
-   const cv=document.getElementById('pmChartB');resizeCanvas(cv,document.getElementById('scroll-pmB'),wkIdx.length,true,H);
+   const cv=document.getElementById('pmChartB');resizeCanvas(cv,document.getElementById('scroll-pmB'),wkIdx.length,true,adaptH(document.getElementById('scroll-pmB'),H,1.4));
    const lab=wkIdx.map(i=>{const l=locs.find(x=>all[x].weeks[i]);return 'CW'+all[l].weeks[i].wk;});
    pmMk('B',cv,{type:'line',plugins:[pmRefPlugin,pmLabelPlugin],data:{labels:lab,datasets:locs.map((l,i)=>({label:abbr(l),data:wkIdx.map(k=>{const w=all[l].weeks[k];return w&&w.comp!==null?+(w.comp*100).toFixed(1):null;}),
       borderColor:colOf[i%colOf.length],backgroundColor:colOf[i%colOf.length],tension:.25,pointRadius:3,borderWidth:l===selLoc?3:1.5,spanGaps:true,...(l===selLoc?{pmLbl:v=>Math.round(v)+'%',pmLblColor:()=>colOf[i%colOf.length]}:{})}))},
@@ -4123,7 +4123,7 @@ function renderPremium(f){
    document.getElementById('pm-legendB').innerHTML=locs.map((l,i)=>`<span class="leg-item"><span class="leg-box" style="background:${colOf[i%colOf.length]}"></span>${abbr(l)}</span>`).join('');}
   // C: target vs actual revenue, selected location
   {const ws=Object.values(all[selLoc].weeks).sort((a,b)=>a.idx-b.idx);
-   const cv=document.getElementById('pmChartC');resizeCanvas(cv,document.getElementById('scroll-pmC'),ws.length,true,H);
+   const cv=document.getElementById('pmChartC');resizeCanvas(cv,document.getElementById('scroll-pmC'),ws.length,true,adaptH(document.getElementById('scroll-pmC'),H,1.4));
    pmMk('C',cv,{type:'bar',plugins:[pmLabelPlugin],data:{labels:ws.map(w=>['CW'+w.wk,w.comp!==null?Math.round(w.comp*100)+'%':'—']),datasets:[
      {type:'bar',label:t('Pallets'),data:ws.map(w=>Math.round(w.palRev)),backgroundColor:'#5a9cc4cc',stack:'a',maxBarThickness:46,order:2,pmLblPos:'center',pmLbl:v=>finMoney(v),pmLblColor:()=>'#0b1121'},
      {type:'bar',label:'Cross Dock',data:ws.map(w=>Math.round(w.cd)),backgroundColor:'#d2e6dcdd',stack:'a',maxBarThickness:46,order:2,pmLblPos:'center',pmLbl:v=>v>0?finMoney(v):'',pmLblColor:()=>'#0b1121'},
@@ -4132,7 +4132,7 @@ function renderPremium(f){
        scales:{x:{...axis,stacked:true},y:{stacked:true,beginAtZero:true,grace:'8%',ticks:{color:'#8a9dba',callback:v=>finMoney(v)},grid:{color:'rgba(255,255,255,0.06)'}}}}});
    document.getElementById('pm-legendC').innerHTML=`<span class="leg-item"><span class="leg-box" style="background:#5a9cc4"></span>${t('Pallets')}</span><span class="leg-item"><span class="leg-box" style="background:#d2e6dc"></span>Cross Dock</span><span class="leg-item"><span class="leg-line" style="background:#e3ae72"></span>${t('Target revenue')}</span>`;}
   // D: pallets-only completion vs R/C completion
-  {const cv=document.getElementById('pmChartD');resizeCanvas(cv,document.getElementById('scroll-pmD'),locs.length,false,H);
+  {const cv=document.getElementById('pmChartD');resizeCanvas(cv,document.getElementById('scroll-pmD'),locs.length,false,adaptH(document.getElementById('scroll-pmD'),H,1.4));
    const qs=locs.map(l=>all[l].per[pi]||null);
    pmMk('D',cv,{type:'bar',plugins:[pmLabelPlugin,pmRefPlugin],data:{labels:locs.map(abbr),datasets:[
      {label:t('Pallets only'),data:qs.map(q=>q&&q.palComp!==null?+(q.palComp*100).toFixed(1):null),backgroundColor:'#5a9cc4cc',maxBarThickness:34,pmLbl:v=>Math.round(v)+'%',pmLblColor:()=>'#9cc6e6'},
@@ -4140,7 +4140,7 @@ function renderPremium(f){
      options:{...base,plugins:{legend:{display:false},pmRefs:{refs:refs.slice(0,2)},tooltip:{...PM_TT,callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y===null?'—':Math.round(c.parsed.y)+'%'}`}}},scales:{x:axis,y:yPct}}});
    document.getElementById('pm-legendD').innerHTML=`<span class="leg-item"><span class="leg-box" style="background:#5a9cc4"></span>${t('Pallets only')}</span><span class="leg-item"><span class="leg-box" style="background:#d2e6dc"></span>${t('With Cross Dock (R/C)')}</span>`;}
   // E: premium scale
-  {const cv=document.getElementById('pmChartE');resizeCanvas(cv,document.getElementById('scroll-pmE'),locs.length,false,H);
+  {const cv=document.getElementById('pmChartE');resizeCanvas(cv,document.getElementById('scroll-pmE'),locs.length,false,adaptH(document.getElementById('scroll-pmE'),H,1.4));
    const qs=locs.map(l=>all[l].per[pi]||null);
    const xMax=Math.max(160,...qs.map(q=>q&&q.comp!==null?q.comp*100+15:0));
    const T=cfg.thr*100;
@@ -4890,7 +4890,7 @@ function renderCorrChart(){
   const isScroll=gran==='weekly';
   const H=getHeights(true);
   const c=document.getElementById('corrChart'),sw=document.getElementById('scroll-corr');
-  resizeCanvas(c,sw,keys.length,isScroll,H.h2);
+  resizeCanvas(c,sw,keys.length,isScroll,adaptH(sw,H.h2,2.2));
   if(corrInst){corrInst.destroy();corrInst=null;}
 
   corrInst=new Chart(c,{
@@ -5272,7 +5272,7 @@ function renderHoursStructure(filtered,wkKeys,wkMap,locs,abbr,tt,ax){
     o.eff=o.exp+o.neu;return o;
   });
   const labels=wkKeys.map(k=>'CW'+String(getISOWeek(wkMap[k].ws)).padStart(2,'0'));
-  resizeCanvas(cv,wrap,wkKeys.length,true,getHeights(true).h1);
+  resizeCanvas(cv,wrap,wkKeys.length,true,adaptH(wrap,getHeights(true).h1,2.6));
   if(window.stHoursInst){window.stHoursInst.destroy();window.stHoursInst=null;}
   const r0=v=>Math.round(v);
   const totPlugin={id:'stHrsTot',afterDatasetsDraw(ch){const ctx=ch.ctx;const m=ch.getDatasetMeta(3);if(!m)return;ctx.save();ctx.font='bold 10px -apple-system,sans-serif';ctx.fillStyle='#c8d8f0';ctx.textAlign='center';ctx.textBaseline='bottom';
@@ -5404,7 +5404,7 @@ function renderStaff(){
   const ax={ticks:{color:'#8a9dba',font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'},border:{color:'rgba(255,255,255,0.08)'}};
   const SH=getHeights(true).h1;
   const cHead=document.getElementById('stHeadChart'),sHead=document.getElementById('st-scroll-head');
-  resizeCanvas(cHead,sHead,wkKeys.length,true,SH);
+  resizeCanvas(cHead,sHead,wkKeys.length,true,adaptH(sHead,SH,1.7));
   if(window.stHeadInst){window.stHeadInst.destroy();window.stHeadInst=null;}
   window.stHeadInst=new Chart(cHead,{data:{labels,datasets:dsHead},plugins:[totalsPlugin],
     options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:22,right:10}},interaction:{mode:'index',intersect:false},
@@ -5420,7 +5420,7 @@ function renderStaff(){
   });
   const nameList=arr=>{if(!arr||!arr.length)return[];const max=14;const out=arr.slice(0,max).map(n=>'   • '+n);if(arr.length>max)out.push('   + '+(arr.length-max)+' …');return out;};
   const cFlow=document.getElementById('stFlowChart'),sFlow=document.getElementById('st-scroll-flow');
-  resizeCanvas(cFlow,sFlow,wkKeys.length,true,SH);
+  resizeCanvas(cFlow,sFlow,wkKeys.length,true,adaptH(sFlow,SH,1.7));
   if(window.stFlowInst){window.stFlowInst.destroy();window.stFlowInst=null;}
   const flowLabels={id:'stFlowLabels',afterDatasetsDraw(chart){
     const ctx=chart.ctx;ctx.save();ctx.font='bold 10px -apple-system,sans-serif';ctx.fillStyle='#c8d8f0';ctx.textAlign='center';
