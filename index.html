@@ -703,7 +703,9 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 #tab-staff .table-scroll{max-height:200px!important}
 #tab-staff #schedule-scroll{max-height:calc(100vh - 120px)!important}
 #tab-staff #st-load-scroll{max-height:none!important;flex:1 1 auto;min-height:0;overflow:auto}
-#tab-staff #st-new-scroll,#tab-staff #st-left-scroll{max-height:260px!important}
+#tab-staff #st-new-scroll,#tab-staff #st-left-scroll{max-height:none!important;overflow:visible}
+.table-scroll.ts-active{box-shadow:0 0 0 1px rgba(127,200,216,.45);border-radius:8px}
+#ts-hint{position:fixed;z-index:900;pointer-events:none;padding:5px 10px;border-radius:8px;background:rgba(11,17,33,.92);border:1px solid rgba(127,200,216,.35);color:#c8d8f0;font-size:11px;opacity:0;transition:opacity .2s}
 .staff-table tr.st-sel td{background:rgba(127,200,216,.16)!important;box-shadow:inset 0 1px 0 rgba(127,200,216,.45),inset 0 -1px 0 rgba(127,200,216,.45)}
 .staff-table tr.st-sel td:first-child{color:#7fc8d8!important;font-weight:600}
 .staff-table tbody tr[data-name]{cursor:pointer}
@@ -5987,6 +5989,28 @@ function enhanceSelects(){
   });
 }
 enhanceSelects();
+// inner tables do not steal the page scroll: the mouse wheel scrolls the page until you click inside a table
+(function(){
+  let hintT=null;
+  const hint=(sc)=>{let h=document.getElementById('ts-hint');if(!h){h=document.createElement('div');h.id='ts-hint';document.body.appendChild(h);}
+    h.textContent=document.documentElement.lang==='uk'?'Клікни, щоб гортати таблицю':'Click to scroll the table';
+    const r=sc.getBoundingClientRect();h.style.opacity=1;const w=h.offsetWidth;
+    h.style.left=Math.max(8,r.left+r.width/2-w/2)+'px';h.style.top=Math.min(window.innerHeight-34,Math.max(8,r.bottom-34))+'px';
+    clearTimeout(hintT);hintT=setTimeout(()=>{h.style.opacity=0;},1400);};
+  document.addEventListener('wheel',e=>{
+    const sc=e.target.closest&&e.target.closest('.table-scroll');if(!sc||sc.classList.contains('ts-active'))return;
+    if(sc.scrollHeight<=sc.clientHeight+2)return;            // nothing to scroll vertically
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey)return; // horizontal scroll stays inside the table
+    e.preventDefault();
+    const k=e.deltaMode===1?16:e.deltaMode===2?window.innerHeight:1;
+    window.scrollBy(0,e.deltaY*k);hint(sc);
+  },{passive:false,capture:true});
+  document.addEventListener('mousedown',e=>{const sc=e.target.closest&&e.target.closest('.table-scroll');
+    document.querySelectorAll('.table-scroll.ts-active').forEach(x=>{if(x!==sc)x.classList.remove('ts-active');});
+    if(sc&&sc.scrollHeight>sc.clientHeight+2){sc.classList.add('ts-active');const h=document.getElementById('ts-hint');if(h)h.style.opacity=0;}},true);
+  document.addEventListener('mouseout',e=>{const sc=e.target.closest&&e.target.closest('.table-scroll.ts-active');
+    if(sc&&!sc.contains(e.relatedTarget))sc.classList.remove('ts-active');},true);
+})();
 // keep the status badge tooltip in sync with the status text
 (function(){const st=document.getElementById('status');if(!st)return;
   const sync=()=>{st.dataset.tip=st.textContent;};
