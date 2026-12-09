@@ -1556,6 +1556,32 @@ function getActiveThreshold(locs) {
   return sumW>0?sumTW/sumW:null;
 }
 
+// ---- KPI "better / worse": like-for-like periods ----
+// weeks that belong to a month / quarter / year (Thursday rule) = number of Thursdays in it
+function periodWeeksExpected(key,gran){
+  let from,to;
+  if(gran==='monthly'){const[y,m]=key.split('-').map(Number);from=new Date(y,m-1,1);to=new Date(y,m,0);}
+  else if(gran==='quarterly'){const y=+key.slice(0,4),q=+key.slice(-1);from=new Date(y,(q-1)*3,1);to=new Date(y,q*3,0);}
+  else if(gran==='yearly'){const y=+key;from=new Date(y,0,1);to=new Date(y,11,31);}
+  else return 1;
+  let n=0;for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(d.getDay()===4)n++;return n;
+}
+// PW: {periodKey:{weekKey:agg}} with closed weeks only. Returns the weeks to compare.
+//  - current period still running (N closed weeks of M): its N weeks vs the FIRST N weeks of the previous period
+//  - current period complete: all weeks vs all weeks (sums compared per week when week counts differ)
+function kpiComparePeriods(PW,gran){
+  const pk=Object.keys(PW).filter(k=>Object.keys(PW[k]).length).sort();
+  if(pk.length<2)return null;
+  const ka=pk[pk.length-1],kb=pk[pk.length-2];
+  const wa=Object.keys(PW[ka]).sort(),wbAll=Object.keys(PW[kb]).sort();
+  const uk=document.documentElement.lang==='uk';const wk=uk?'тиж':'wk';
+  if(gran==='weekly'||gran==='daily')return{ka,kb,wa,wb:wbAll,norm:false,label:`${getDisplayLabel(ka,gran)} vs ${getDisplayLabel(kb,gran)}`};
+  const partial=wa.length<periodWeeksExpected(ka,gran);
+  if(partial){const wb=wbAll.slice(0,wa.length);
+    return{ka,kb,wa,wb,norm:wb.length!==wa.length,label:`${getDisplayLabel(ka,gran)} (${wa.length} ${wk}) vs ${getDisplayLabel(kb,gran)} (${uk?'перші':'first'} ${wb.length} ${wk})`};}
+  const norm=wa.length!==wbAll.length;
+  return{ka,kb,wa,wb:wbAll,norm,label:`${getDisplayLabel(ka,gran)} vs ${getDisplayLabel(kb,gran)}${norm?(uk?' (на тиждень)':' (per week)'):''}`};
+}
 function getHeights(ops){const vh=window.innerHeight;if(ops){const rowH=Math.max(250,(vh-290)/2);return{h1:Math.max(170,Math.round(rowH-120)),h2:Math.max(150,Math.round(rowH-150)),donut:Math.max(170,Math.round(rowH-150))};}return{h1:Math.max(220,Math.round(vh*0.30)),h2:Math.max(160,Math.round(vh*0.22)),donut:Math.max(180,Math.round(vh*0.25))};}
 
 function toggleDropdown(name){
@@ -2438,6 +2464,7 @@ function renderOperations(){
   });
 
   const buckets={},b2={};
+  const PWops={}; // period -> week -> {costs2,sumPallets,hours,hwyImd}
   let kpiHwyImd=0,kpiCosts2=0,kpiSumPallets=0,kpiTotalTime=0;
 
   filtered.forEach(r=>{
@@ -2459,6 +2486,8 @@ function renderOperations(){
       buckets[key].hwyImd+=toNum(r[COL.hwyImd]);
     }
     buckets[key].hours+=toNum(r[COL.hours]);
+    {const wkk=getBucketKey(r,'weekly');if(wkk){const P=PWops[key]||(PWops[key]={});const o=P[wkk]||(P[wkk]={costs2:0,sumPallets:0,hours:0,hwyImd:0});
+      o.sumPallets+=toNum(r[COL.sumPallets]);o.hours+=toNum(r[COL.hours]);if(sum){o.costs2+=toNum(r[COL.costs2]);o.hwyImd+=toNum(r[COL.hwyImd]);}}}
     kpiSumPallets+=toNum(r[COL.sumPallets]);kpiTotalTime+=toNum(r[COL.hours]);
   });
 
@@ -2524,18 +2553,22 @@ function renderOperations(){
   // better/worse: latest complete period vs the one before
   try{
     const opsTab=document.getElementById('tab-operations');
-    const ck=keys.filter(k=>buckets[k].costs2>0&&buckets[k].sumPallets>0);
-    if(isDaily||ck.length<2)clearDeltas(opsTab);
+    // closed weeks only (week has Costs2)
+    const PWc={};Object.entries(PWops).forEach(([k,W])=>{Object.entries(W).forEach(([w,o])=>{if(o.costs2>0&&o.sumPallets>0)(PWc[k]=PWc[k]||{})[w]=o;});});
+    const cmp=isDaily?null:kpiComparePeriods(PWc,gran);
+    if(!cmp)clearDeltas(opsTab);
     else{
-      const a=buckets[ck[ck.length-1]],b=buckets[ck[ck.length-2]];
-      const lab=`${getDisplayLabel(ck[ck.length-1],gran)} vs ${getDisplayLabel(ck[ck.length-2],gran)}`;
-      setDelta(document.getElementById('kpi-card-hwyimd'),a.hwyImd,b.hwyImd,true,lab);
+      const sumW=(k,ws)=>ws.reduce((t,w)=>{const o=PWc[k][w];t.costs2+=o.costs2;t.sumPallets+=o.sumPallets;t.hours+=o.hours;t.hwyImd+=o.hwyImd;return t;},{costs2:0,sumPallets:0,hours:0,hwyImd:0});
+      const a=sumW(cmp.ka,cmp.wa),b=sumW(cmp.kb,cmp.wb);
+      const na=cmp.norm?cmp.wa.length:1,nb=cmp.norm?cmp.wb.length:1;
+      const lab=cmp.label;
+      setDelta(document.getElementById('kpi-card-hwyimd'),a.hwyImd/na,b.hwyImd/nb,true,lab);
       setDelta(document.getElementById('kpi-card-lcp'),a.costs2/a.sumPallets,b.costs2/b.sumPallets,false,lab);
       setDelta(document.getElementById('kpi-card-hourly'),a.hours>0?a.costs2/a.hours:null,b.hours>0?b.costs2/b.hours:null,false,lab);
-      setDelta(document.getElementById('kpi-card-cost'),a.costs2,b.costs2,null,lab);
+      setDelta(document.getElementById('kpi-card-cost'),a.costs2/na,b.costs2/nb,null,lab);
       let ua=null,ub=null;
-      try{let ta=0,tb=0;locs.forEach(loc=>{const thr=getProdThreshold(loc);if(!thr)return;const{bkts}=buildProdBuckets(gran,years,[loc],null,false);
-        if(bkts[ck[ck.length-1]])ta+=thr*bkts[ck[ck.length-1]].prodHours;if(bkts[ck[ck.length-2]])tb+=thr*bkts[ck[ck.length-2]].prodHours;});
+      try{let ta=0,tb=0;locs.forEach(loc=>{const thr=getProdThreshold(loc);if(!thr)return;const{bkts}=buildProdBuckets('weekly',years,[loc],null,false);
+        cmp.wa.forEach(w=>{if(bkts[w])ta+=thr*bkts[w].prodHours;});cmp.wb.forEach(w=>{if(bkts[w])tb+=thr*bkts[w].prodHours;});});
         if(ta>0)ua=a.sumPallets/ta*100;if(tb>0)ub=b.sumPallets/tb*100;}catch(e){}
       setDelta(document.getElementById('kpi-card-util'),ua,ub,true,lab,'pp');
     }
@@ -4222,6 +4255,7 @@ function renderFinance(){
 
   // 2) roll up to selected granularity
   const g={};
+  const PWfin={}; // period -> week -> {revOk,lab,palOk} (closed weeks only)
   Object.values(wk).forEach(o=>{
     if(!g[o.gkey])g[o.gkey]={dirRev:[0,0,0,0,0],rev:0,pal:0,palOk:0,revOk:0,lab:0,priceW:0,priceP:0};
     const b=g[o.gkey];
@@ -4234,7 +4268,8 @@ function renderFinance(){
     dirRevs.forEach((v,i)=>{b.dirRev[i]+=v;});
     b.rev+=rev;b.pal+=o.pallets;
     if(palAll>0&&rev>0){b.priceW+=rev;b.priceP+=palAll;}
-    if(o.costs2>0){b.revOk+=rev;b.palOk+=o.pallets;b.lab+=o.costs2;} // complete weeks only
+    if(o.costs2>0){b.revOk+=rev;b.palOk+=o.pallets;b.lab+=o.costs2; // complete weeks only
+      const P=PWfin[o.gkey]||(PWfin[o.gkey]={});const x=P[o.wkKey]||(P[o.wkKey]={revOk:0,lab:0,palOk:0});x.revOk+=rev;x.lab+=o.costs2;x.palOk+=o.pallets;}
   });
   const fbk=[...(window._finFallback||[])].sort();
   const warn=document.getElementById('fin-warn');
@@ -4257,16 +4292,19 @@ function renderFinance(){
   document.getElementById('fin-kpi-margin').textContent=T.revOk>0&&T.lab>0?(profit/T.revOk*100).toFixed(1)+'%':'—';
   document.getElementById('fin-kpi-ppp').textContent=T.palOk>0&&T.lab>0?'$'+(profit/T.palOk).toFixed(2):'—';
   try{
-    const fk=keys.filter(k=>g[k].lab>0&&g[k].revOk>0);
     const finTab=document.getElementById('tab-finance');
-    if(fk.length<2)clearDeltas(finTab);
+    const PWf={};Object.entries(PWfin).forEach(([k,W])=>{Object.entries(W).forEach(([w,o])=>{if(o.lab>0&&o.revOk>0)(PWf[k]=PWf[k]||{})[w]=o;});});
+    const cmp=kpiComparePeriods(PWf,gran);
+    if(!cmp)clearDeltas(finTab);
     else{
-      const a=g[fk[fk.length-1]],b=g[fk[fk.length-2]];
-      const lab=`${getDisplayLabel(fk[fk.length-1],gran)} vs ${getDisplayLabel(fk[fk.length-2],gran)}`;
+      const sumW=(k,ws)=>ws.reduce((t,w)=>{const o=PWf[k][w];t.revOk+=o.revOk;t.lab+=o.lab;t.palOk+=o.palOk;return t;},{revOk:0,lab:0,palOk:0});
+      const a=sumW(cmp.ka,cmp.wa),b=sumW(cmp.kb,cmp.wb);
+      const na=cmp.norm?cmp.wa.length:1,nb=cmp.norm?cmp.wb.length:1;
+      const lab=cmp.label;
       const card=id=>document.getElementById(id).closest('.kpi-card');
-      setDelta(card('fin-kpi-rev'),a.revOk,b.revOk,true,lab);
-      setDelta(card('fin-kpi-lab'),a.lab,b.lab,null,lab);
-      setDelta(card('fin-kpi-profit'),a.revOk-a.lab,b.revOk-b.lab,true,lab);
+      setDelta(card('fin-kpi-rev'),a.revOk/na,b.revOk/nb,true,lab);
+      setDelta(card('fin-kpi-lab'),a.lab/na,b.lab/nb,null,lab);
+      setDelta(card('fin-kpi-profit'),(a.revOk-a.lab)/na,(b.revOk-b.lab)/nb,true,lab);
       setDelta(card('fin-kpi-margin'),(a.revOk-a.lab)/a.revOk*100,(b.revOk-b.lab)/b.revOk*100,true,lab,'pp');
       setDelta(card('fin-kpi-ppp'),a.palOk>0?(a.revOk-a.lab)/a.palOk:null,b.palOk>0?(b.revOk-b.lab)/b.palOk:null,true,lab);
     }
