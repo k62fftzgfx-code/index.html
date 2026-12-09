@@ -630,6 +630,10 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 .trend-btn{font-size:11px;padding:3px 10px;border:1px solid rgba(255,255,255,0.16);border-radius:6px;background:#0f1729;color:#8a9dba;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background .2s,color .2s,border-color .2s}
 .trend-btn.on{background:rgba(127,200,216,.16);color:#7fc8d8;border-color:rgba(127,200,216,.45)}
 .trend-badge{font-size:10.5px;color:#8a9dba;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.trend-tip{display:none;position:fixed;z-index:950;width:340px;max-width:calc(100vw - 16px);padding:11px 13px;border-radius:12px;background:rgba(11,17,33,.97);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.45);font-size:11.5px;line-height:1.45;color:#c8d8f0;pointer-events:none}
+.trend-tip .ft-h{font-weight:600;color:#fff;margin-bottom:4px}.trend-tip div+div{margin-top:4px}.trend-tip .ft-s{color:#9fb3cc}
+.chart-card .custom-dropdown .dropdown-menu{overflow-y:auto!important;width:max-content!important;min-width:100%!important;max-width:calc(100vw - 24px)}
+.chart-card .custom-dropdown .dropdown-menu .dropdown-item{white-space:nowrap}
 .wf-seg{display:flex;border:1px solid rgba(255,255,255,.12);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
 .wf-seg button{font-size:11px;padding:4px 10px;border:0;background:transparent;color:#8a9dba;cursor:pointer;font-family:inherit;transition:background .2s,color .2s}
 .wf-seg button.on{background:rgba(120,195,165,.18);color:#78c3a5}
@@ -1027,7 +1031,10 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
         <div class="card-title" style="margin-bottom:2px" id="mp-title">Month pace — pallets</div>
         <div id="mp-sum" style="font-size:11.5px;color:#8a9dba;"></div>
       </div>
-      <select class="simple-select" id="mp-cmp" onchange="renderMonthPace()"></select>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <div class="wf-seg" id="mp-metric"><button data-m="pal" onclick="setMpMetric('pal')">Pallets</button><button data-m="hrs" onclick="setMpMetric('hrs')">Hours</button><button data-m="prod" onclick="setMpMetric('prod')">Pal / hr</button><button data-m="lcp" onclick="setMpMetric('lcp')">Cost / pallet</button></div>
+        <select class="simple-select" id="mp-cmp" onchange="renderMonthPace()"></select>
+      </div>
     </div>
     <div style="position:relative;height:280px;margin-top:8px;"><canvas id="mpChart" role="img" aria-label="Month pace"></canvas></div>
     <div class="legend" id="mp-legend"></div>
@@ -2510,8 +2517,8 @@ function renderOperations(){
 
   if(comboInst){comboInst.destroy();comboInst=null;}
   const datasets=[...barDS,lineDS];if(thrDS)datasets.push(thrDS);
-  const palTrendVals=keys.map(k=>buckets[k].costs2>0?buckets[k].totalPallets:null); // closed periods only
-  const palTrend=makeTrendPlugin('pal',()=>palTrendVals,'yP',0,v=>v>=1000?(v/1000).toFixed(1)+'K':Math.round(v),true);
+  const palTrendVals=keys.map((k,i)=>buckets[k].costs2>0&&lcpVals[i]>0?lcpVals[i]:null); // cost per pallet, closed periods only
+  const palTrend=makeTrendPlugin('pal',()=>palTrendVals,'yL',0,v=>'$'+v.toFixed(2),false);
   comboInst=new Chart(c1,{
     data:{labels:dispLabels,datasets},
     options:{responsive:false,maintainAspectRatio:false,animation:{duration:0},interaction:{mode:'index',intersect:false},
@@ -3571,25 +3578,68 @@ function renderLcpWaterfall(){
 
 // ===================== MONTH PACE (cumulative pallets by day vs another month and the record month) =====================
 let mpInst=null;
+function getMpMetric(){try{const v=localStorage.getItem('fb_mp_metric');return ['pal','hrs','prod','lcp'].includes(v)?v:'pal';}catch(e){return'pal';}}
+function setMpMetric(m){try{localStorage.setItem('fb_mp_metric',m);}catch(e){}renderMonthPace();}
+// daily data for month pace: pallets, hours, productive hours, labor cost (closed weeks: Costs2 spread by hours; open weeks: hours × avg rate = estimate)
+function mpDaily(locs,dirF){
+  const day={};const dk=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  const nd=()=>({P:0,Pall:0,H:0,Hp:0,C:0,est:false,wk:null});
+  const wkC={},wkH={};
+  rawData.forEach(r=>{
+    if(!locs.includes(r._location))return;
+    const pd=parseDate(r[COL.date]);if(!pd)return;
+    const o=day[dk(pd.dt)]||(day[dk(pd.dt)]=nd());
+    o.P+=dirF==='ALL'?toNum(r[COL.sumPallets]):toNum(r[dirF]);o.Pall+=toNum(r[COL.sumPallets]);
+    const wk=getBucketKey(r,'weekly');if(wk)wkC[wk]=(wkC[wk]||0)+toNum(r[COL.costs2]);
+  });
+  const first={};
+  timeData.forEach(r=>{if(String(r.role||'').trim()!=='Forklift Operator')return;const n=String(r.employeeName||'').trim();const pd=parseDate(r.date);if(!n||!pd)return;if(!first[n]||pd.dt<first[n])first[n]=pd.dt;});
+  const hireThr=new Date((document.getElementById('wf-hire-date')?.value||'2026-03-01')+'T00:00:00');
+  const hrsByDayWk={};
+  timeData.forEach(r=>{
+    const role=String(r.role||'').trim();if(role==='Fleet')return;
+    const loc=LOC_NAME_MAP[String(r.locationName||'').trim().toLowerCase()]||null;if(!loc||!locs.includes(loc))return;
+    const pd=parseDate(r.date);if(!pd)return;const h=toNum(r.totalHours);if(!h)return;
+    const p=String(r.yearWeek||'').trim().split('-');const wk=p.length===2?p[0]+String(p[1]).padStart(2,'0'):null;
+    const k=dk(pd.dt);const o=day[k]||(day[k]=nd());
+    o.H+=h;if(wk){wkH[wk]=(wkH[wk]||0)+h;const kk=k+'|'+wk;hrsByDayWk[kk]=(hrsByDayWk[kk]||0)+h;}
+    const n=String(r.employeeName||'').trim();const rw=getRoleWeight(role);
+    if(rw>0&&role==='Forklift Operator'){const fd=first[n];let w=1;if(fd&&fd>hireThr)w=getAdaptationWeight(Math.floor((pd.dt-fd)/(7*864e5)));o.Hp+=h*w;}
+    else o.Hp+=h*rw;
+  });
+  // avg hourly rate of the last 4 closed weeks -> estimate for open weeks
+  const closedWks=Object.keys(wkC).filter(w=>wkC[w]>0&&wkH[w]>0).sort().slice(-4);
+  const rate=closedWks.length?closedWks.reduce((s,w)=>s+wkC[w],0)/closedWks.reduce((s,w)=>s+wkH[w],0):0;
+  Object.keys(hrsByDayWk).forEach(kk=>{const[k,wk]=kk.split('|');const h=hrsByDayWk[kk];const o=day[k];
+    if(wkC[wk]>0&&wkH[wk]>0)o.C+=wkC[wk]*h/wkH[wk];else{o.C+=h*rate;o.est=true;}});
+  return day;
+}
 function renderMonthPace(){
   const cv=document.getElementById('mpChart');if(!cv||!rawData.length)return;
   const uk=document.documentElement.lang==='uk';const T=(en,u)=>uk?u:en;
   const f=getFilters();const locs=f.locs,dirF=f.dirF;
-  const M={}; // 'YYYY-MM' -> day -> pallets
+  const MET=getMpMetric();
+  document.querySelectorAll('#mp-metric button').forEach(x=>x.classList.toggle('on',x.dataset.m===MET));
+  document.getElementById('mp-title').textContent={pal:'Month pace — pallets',hrs:'Month pace — hours',prod:'Month pace — pallets / hr',lcp:'Month pace — cost / pallet'}[MET];
+  const day=mpDaily(locs,dirF);
+  const M={}; // 'YYYY-MM' -> day -> record
   let lastDt=null;
-  rawData.forEach(r=>{
-    if(!locs.includes(r._location))return;
-    const pd=parseDate(r[COL.date]);if(!pd)return;
-    const v=dirF==='ALL'?toNum(r[COL.sumPallets]):toNum(r[dirF]);
-    const mk=pd.dt.getFullYear()+'-'+String(pd.dt.getMonth()+1).padStart(2,'0');
-    const d=pd.dt.getDate();(M[mk]=M[mk]||{})[d]=((M[mk]||{})[d]||0)+v;
-    if(v>0&&(!lastDt||pd.dt>lastDt))lastDt=pd.dt;
-  });
+  Object.keys(day).forEach(k=>{const[y,m,d]=k.split('-').map(Number);const mk=y+'-'+String(m).padStart(2,'0');(M[mk]=M[mk]||{})[d]=day[k];
+    if(day[k].P>0){const dt=new Date(y,m-1,d);if(!lastDt||dt>lastDt)lastDt=dt;}});
   if(!lastDt){if(mpInst){mpInst.destroy();mpInst=null;}document.getElementById('mp-sum').textContent='';return;}
   const curK=lastDt.getFullYear()+'-'+String(lastDt.getMonth()+1).padStart(2,'0');
   const dim=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m,0).getDate();};
-  const total=k=>Object.values(M[k]||{}).reduce((a,b)=>a+b,0);
-  const cum=(k,upto)=>{const out=[];let s=0;for(let d=1;d<=upto;d++){s+=(M[k]||{})[d]||0;out.push(s);}return out;};
+  const RATIO=MET==='prod'||MET==='lcp';
+  const fld=MET==='hrs'?'H':'P';
+  const sumF=(k,fl,upto)=>{let s=0;const mm=M[k]||{};for(let d=1;d<=(upto||31);d++)s+=(mm[d]||{})[fl]||0;return s;};
+  const total=k=>sumF(k,'P');
+  // cumulative series (+ estimate flags)
+  const cum=(k,upto)=>{const out=[],est=[];let p=0,pa=0,h=0,hp=0,c=0,e=false;const mm=M[k]||{};
+    for(let d=1;d<=upto;d++){const o=mm[d]||{};p+=o.P||0;pa+=o.Pall||0;h+=o.H||0;hp+=o.Hp||0;c+=o.C||0;if(o.est)e=true;
+      let v;if(MET==='pal')v=p;else if(MET==='hrs')v=h;else if(MET==='prod')v=hp>0?pa/hp:null;else v=pa>0&&c>0?c/pa:null;
+      out.push(v);est.push(MET==='lcp'&&e);}
+    return{v:out,est};};
+  const final=k=>{const c=cum(k,dim(k));const v=c.v;for(let i=v.length-1;i>=0;i--)if(v[i]!==null)return v[i];return 0;};
   const mLabel=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString(uk?'uk-UA':'en-US',{month:'short',year:'numeric'});};
   const months=Object.keys(M).sort().filter(k=>k!==curK&&total(k)>0);
   const prevK=(()=>{const[y,m]=curK.split('-').map(Number);const d=new Date(y,m-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');})();
@@ -3601,40 +3651,55 @@ function renderMonthPace(){
   if(sel.dataset.html!==html){sel.innerHTML=html;sel.dataset.html=html;}
   sel.value=opts.some(o=>o[0]===prevVal)?prevVal:'prev';
   let cmpK=sel.value==='prev'?prevK:sel.value==='ly'?lyK:sel.value;
-  const cmpOk=total(cmpK)>0;
-  const recK=months.length?months.reduce((a,k)=>total(k)>total(a)?k:a,months[0]):null;
+  const cmpOk=total(cmpK)>0&&(MET==='pal'||sumF(cmpK,'H')>0);
+  // record month: best final value (pallets/hours: max; pal/hr: max; cost/pallet: min)
+  const cand=months.filter(k=>MET==='pal'||sumF(k,'H')>0);
+  const recK=cand.length?cand.reduce((a,k)=>{const fa=final(a),fk=final(k);return (MET==='lcp'?(fk>0&&(fa<=0||fk<fa)):fk>fa)?k:a;},cand[0]):null;
   const D=lastDt.getDate(),N=Math.max(dim(curK),cmpOk?dim(cmpK):0,recK?dim(recK):0);
-  const cur=cum(curK,D),cmp=cmpOk?cum(cmpK,dim(cmpK)):[],rec=recK?cum(recK,dim(recK)):[];
+  const C0=cum(curK,D),C1=cmpOk?cum(cmpK,dim(cmpK)):{v:[],est:[]},C2=recK?cum(recK,dim(recK)):{v:[],est:[]};
+  const cur=C0.v,cmp=C1.v,rec=C2.v;
   const X=cur[D-1]||0;
-  const fmt=v=>Math.round(v).toLocaleString();
+  const fmt=MET==='lcp'?(v=>'$'+v.toFixed(2)):MET==='prod'?(v=>v.toFixed(1)):(v=>Math.round(v).toLocaleString());
+  const unitW={pal:T('pallets','палет'),hrs:T('hours','годин'),prod:T('pallets/hr','пал/год'),lcp:T('per pallet','за палету')}[MET];
   const pctOf=(a,b)=>b?Math.round(a/b*100)+'%':'—';
-  const cmpAtD=cmp[Math.min(D,cmp.length)-1]||0,recAtD=rec[Math.min(D,rec.length)-1]||0;
-  const cmpTot=cmpOk?total(cmpK):0;
-  const proj=cmpAtD>0?X*cmpTot/cmpAtD:X/D*dim(curK);
-  let sum=`${T('Day','День')} ${D} ${T('of','з')} ${dim(curK)}: <b style="color:#e6edf8">${fmt(X)}</b> ${T('pallets','палет')}`;
-  if(cmpOk)sum+=` · ${pctOf(X,cmpAtD)} ${T('of','від')} ${mLabel(cmpK)} ${T('on the same day','на цей день')}`;
-  if(recK&&recK!==cmpK)sum+=` · ${pctOf(X,recAtD)} ${T('of record','від рекорду')} ${mLabel(recK)}`;
-  sum+=` · ${T('on track for','прогноз на місяць')} <b style="color:#e6edf8">≈ ${fmt(proj)}</b>${cmpOk?` (${pctOf(proj,cmpTot)} ${T('of','від')} ${mLabel(cmpK)})`:''}`;
+  const dlt=(a,b)=>{if(!b)return '—';const d=(a-b)/b*100;const good=MET==='lcp'?d<0:d>0;return `<span style="color:${Math.abs(d)<0.5?'#c8d8f0':good?'#78c3a5':'#e08a82'}">${d>=0?'+':''}${d.toFixed(1)}%</span>`;};
+  const at=(arr)=>{const i=Math.min(D,arr.length)-1;return i>=0&&arr[i]!==null?arr[i]:(RATIO?null:0);};
+  const cmpAtD=at(cmp),recAtD=at(rec);
+  const cmpTot=cmpOk?final(cmpK):0;
+  let sum=`${T('Day','День')} ${D} ${T('of','з')} ${dim(curK)}: <b style="color:#e6edf8">${fmt(X)}</b> ${unitW}`;
+  if(!RATIO){
+    const proj=cmpAtD>0?X*cmpTot/cmpAtD:X/D*dim(curK);
+    if(cmpOk)sum+=` · ${pctOf(X,cmpAtD)} ${T('of','від')} ${mLabel(cmpK)} ${T('on the same day','на цей день')}`;
+    if(recK&&recK!==cmpK)sum+=` · ${pctOf(X,recAtD)} ${T('of record','від рекорду')} ${mLabel(recK)}`;
+    sum+=` · ${T('on track for','прогноз на місяць')} <b style="color:#e6edf8">≈ ${fmt(proj)}</b>${cmpOk?` (${pctOf(proj,cmpTot)} ${T('of','від')} ${mLabel(cmpK)})`:''}`;
+  }else{
+    if(cmpOk)sum+=` · ${mLabel(cmpK)} ${T('on the same day','на цей день')}: ${cmpAtD===null?'—':fmt(cmpAtD)+' ('+dlt(X,cmpAtD)+')'} · ${T('month total','за весь місяць')}: ${fmt(cmpTot)}`;
+    if(recK&&recK!==cmpK)sum+=` · ${T('best month','найкращий місяць')} ${mLabel(recK)}: ${fmt(final(recK))}`;
+    if(MET==='lcp'&&C0.est[D-1])sum+=` · <span style="color:#b8a98f">${T('dashed = estimate for the open week (hours × avg rate of last 4 closed weeks)','пунктир = оцінка для незакритого тижня (години × сер. ставка за 4 закриті тижні)')}</span>`;
+  }
   document.getElementById('mp-sum').innerHTML=sum;
   const labels=Array.from({length:N},(_,i)=>T('Day ','День ')+(i+1));
   const pad=(arr)=>Array.from({length:N},(_,i)=>i<arr.length?arr[i]:null);
+  const seg=est=>({borderDash:c=>est[c.p1DataIndex]?[5,4]:undefined});
+  const recLbl=MET==='lcp'||MET==='prod'?T('best','найкращий'):T('record','рекорд');
   const ds=[];
-  if(recK&&recK!==cmpK)ds.push({label:mLabel(recK)+' · '+T('record','рекорд'),data:pad(rec),borderColor:'#c8d8f0',borderDash:[5,4],borderWidth:1.5,pointRadius:0,tension:.25,_key:'rec'});
-  if(cmpOk)ds.push({label:mLabel(cmpK),data:pad(cmp),borderColor:'#b8a98f',borderWidth:2,pointRadius:0,tension:.25,_key:'cmp'});
-  ds.push({label:mLabel(curK)+' · '+T('current','поточний'),data:pad(cur),borderColor:'#e08a82',backgroundColor:'#e08a82',borderWidth:3,pointRadius:ctx=>ctx.dataIndex===D-1?5:0,pointHoverRadius:5,tension:.25,_key:'cur'});
+  if(recK&&recK!==cmpK)ds.push({label:mLabel(recK)+' · '+recLbl,data:pad(rec),borderColor:'#c8d8f0',borderDash:[5,4],borderWidth:1.5,pointRadius:0,tension:.25,spanGaps:true,_key:'rec'});
+  if(cmpOk)ds.push({label:mLabel(cmpK),data:pad(cmp),borderColor:'#b8a98f',borderWidth:2,pointRadius:0,tension:.25,spanGaps:true,segment:seg(C1.est),_key:'cmp'});
+  ds.push({label:mLabel(curK)+' · '+T('current','поточний'),data:pad(cur),borderColor:'#e08a82',backgroundColor:'#e08a82',borderWidth:3,pointRadius:ctx=>ctx.dataIndex===D-1?5:0,pointHoverRadius:5,tension:.25,spanGaps:true,segment:seg(C0.est),_key:'cur',_est:C0.est});
   if(mpInst){mpInst.destroy();mpInst=null;}
   const endLbl={id:'mpEnd',afterDatasetsDraw(ch){const ctx=ch.ctx;ctx.save();ctx.font='11px -apple-system,sans-serif';ctx.textBaseline='middle';
     ch.data.datasets.forEach((d,di)=>{const m=ch.getDatasetMeta(di);let li=-1;d.data.forEach((v,i)=>{if(v!==null)li=i;});if(li<0)return;const pt=m.data[li];
-      const txt=d._key==='cur'?(T('today','сьогодні')+' '+fmt(d.data[li])):fmt(d.data[li])+(d._key==='rec'?' · '+T('record','рекорд'):' · '+d.label);
+      const txt=d._key==='cur'?(T('today','сьогодні')+' '+fmt(d.data[li])+(d._est&&d._est[li]?' ('+T('est.','оцінка')+')':'')):fmt(d.data[li])+(d._key==='rec'?' · '+recLbl:' · '+d.label);
       ctx.fillStyle=d.borderColor;ctx.textAlign=d._key==='cur'?'left':'right';
-      ctx.fillText(txt,d._key==='cur'?pt.x+8:Math.min(pt.x,ch.chartArea.right)-4,pt.y-(d._key==='cur'?12:9));});
+      ctx.fillText(txt,d._key==='cur'?Math.min(pt.x+8,ch.chartArea.right-ctx.measureText(txt).width):Math.min(pt.x,ch.chartArea.right)-4,pt.y-(d._key==='cur'?12:9));});
     ctx.restore();}};
+  const tTitle={pal:T('pallets so far','палет накопичено'),hrs:T('hours so far','годин накопичено'),prod:T('pallets/hr since the 1st','пал/год з 1-го числа'),lcp:T('cost per pallet since the 1st','ціна палети з 1-го числа')}[MET];
   mpInst=new Chart(cv,{type:'line',data:{labels,datasets:ds},plugins:[endLbl],
     options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},interaction:{mode:'index',intersect:false},layout:{padding:{top:14,right:16}},
       plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(11,17,33,0.94)',borderColor:'rgba(255,255,255,0.14)',borderWidth:1,cornerRadius:12,padding:12,titleColor:'#fff',bodyColor:'#c8d8f0',
-        callbacks:{title:it=>it[0].label+' · '+T('pallets so far','палет накопичено'),label:c=>` ${c.dataset.label}: ${c.parsed.y===null?'—':fmt(c.parsed.y)}`}}},
+        callbacks:{title:it=>it[0].label+' · '+tTitle,label:c=>` ${c.dataset.label}: ${c.parsed.y===null?'—':fmt(c.parsed.y)}${c.dataset._est&&c.dataset._est[c.dataIndex]?' ('+T('estimate','оцінка')+')':''}`}}},
       scales:{x:{ticks:{color:'#8a9dba',font:{size:10},autoSkip:true,maxRotation:0,callback:function(v,i){return (i%2===0)?labels[i]:'';}},grid:{display:false}},
-        y:{beginAtZero:true,ticks:{color:'#8a9dba',font:{size:10},callback:v=>v>=1000?(v/1000).toFixed(0)+'K':v},grid:{color:'rgba(255,255,255,0.06)'}}}}});
+        y:{beginAtZero:!RATIO,grace:RATIO?'8%':0,ticks:{color:'#8a9dba',font:{size:10},callback:v=>MET==='lcp'?'$'+Number(v).toFixed(2):MET==='prod'?Number(v).toFixed(1):(v>=1000?(v/1000).toFixed(0)+'K':v)},grid:{color:'rgba(255,255,255,0.06)'}}}}});
   document.getElementById('mp-legend').innerHTML=ds.slice().reverse().map(d=>`<span class="leg-item"><span class="leg-line" style="background:${d.borderColor}${d.borderDash?';opacity:.7':''}"></span>${d.label}</span>`).join('');
 }
 
@@ -3670,16 +3735,29 @@ function makeTrendPlugin(id,getVals,axisId,xDsIndex,fmt,goodUp){
   }};
 }
 function updateTrendBadges(){
-  const gran=getFilters().gran;
+  const gran=getFilters().gran;const uk=document.documentElement.lang==='uk';const T=(en,u)=>uk?u:en;
+  const pw=periodWord(gran);
   ['pal','prod'].forEach(id=>{
     const btn=document.getElementById('trend-btn-'+id),bd=document.getElementById('trend-badge-'+id);if(!btn||!bd)return;
     const on=trendOn(id);btn.classList.toggle('on',on);
     const t=trendInfo[id];
-    if(!on||!t){bd.innerHTML='';return;}
+    if(!on||!t){bd.innerHTML='';bd._tip='';return;}
     const pct=t.mean?t.b/t.mean*100:0,up=pct>0;
     const col=Math.abs(pct)<0.5?'#c8d8f0':((up===t.goodUp)?'#78c3a5':'#e08a82');
-    const fc=t.a+t.b*(t.i1+4);const uk=document.documentElement.lang==='uk';
-    bd.innerHTML=`<span style="color:${col};font-weight:600">${up?'▲':'▼'} ${(pct>=0?'+':'')+pct.toFixed(1)}% / ${periodWord(gran)}</span> · ${uk?'через 4':'in 4'} ${periodWord(gran)} ≈ ${t.fmt(Math.max(0,fc))}`;
+    const fc=t.a+t.b*(t.i1+4);
+    const name=id==='pal'?T('Cost / pallet','Ціна палети'):T('Pallets / hr','Пал/год');
+    const d=Math.abs(t.b),dTxt=id==='pal'?'$'+d.toFixed(2):d.toFixed(2);
+    bd.innerHTML=`<span style="color:#c8d8f0">${name}:</span> <span style="color:${col};font-weight:600">${up?'▲ +':'▼ −'}${dTxt} / ${pw} (${(pct>=0?'+':'−')+Math.abs(pct).toFixed(1)}%)</span> · ${T('in 4','через 4')} ${pw} ≈ ${t.fmt(Math.max(0,fc))}`;
+    const per={weekly:T('weeks','тижнів'),monthly:T('months','місяців'),quarterly:T('quarters','кварталів'),yearly:T('years','років'),daily:T('days','днів')}[gran]||'';
+    bd._tip=id==='pal'
+      ?`<div class="ft-h">${T('Trend: labor cost per pallet','Тренд: вартість праці на палету')}</div><div>${T('A straight line through the last','Пряма лінія по останніх')} ${t.n} ${T('closed','закритих')} ${per} ${T('(the open week without Costs2 is not counted).','(незакритий тиждень без Costs2 не враховується).')}</div><div>${T('Shows how much the cost per pallet changes on average per','Показує, на скільки в середньому змінюється ціна палети за')} ${pw}, ${T('and what it will be in 4','і якою вона буде через 4')} ${pw} ${T('if the pace holds.','якщо темп збережеться.')}</div><div class="ft-s"><span style="color:#78c3a5">${T('Green','Зелений')}</span> — ${T('cost is falling (good)','ціна падає (добре)')}, <span style="color:#e08a82">${T('red','червоний')}</span> — ${T('cost is rising','ціна росте')}.</div>`
+      :`<div class="ft-h">${T('Trend: labor productivity','Тренд: продуктивність праці')}</div><div>${T('A straight line through the last','Пряма лінія по останніх')} ${t.n} ${per} ${T('of pallets per productive hour.','палет за продуктивну годину.')}</div><div>${T('Shows how much productivity changes on average per','Показує, на скільки в середньому змінюється продуктивність за')} ${pw}, ${T('and what it will be in 4','і якою вона буде через 4')} ${pw} ${T('if the pace holds.','якщо темп збережеться.')}</div><div class="ft-s"><span style="color:#78c3a5">${T('Green','Зелений')}</span> — ${T('productivity is rising (good)','продуктивність росте (добре)')}, <span style="color:#e08a82">${T('red','червоний')}</span> — ${T('it is falling','падає')}.</div>`;
+    if(!bd._tipInit){bd._tipInit=1;bd.style.cursor='help';
+      bd.addEventListener('mouseenter',()=>{if(!bd._tip)return;let tp=document.getElementById('trend-tip');
+        if(!tp){tp=document.createElement('div');tp.id='trend-tip';tp.className='trend-tip';document.body.appendChild(tp);}
+        tp.innerHTML=bd._tip;tp.style.display='block';const r=bd.getBoundingClientRect(),w=tp.offsetWidth;
+        tp.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';tp.style.top=(r.bottom+8)+'px';});
+      bd.addEventListener('mouseleave',()=>{const tp=document.getElementById('trend-tip');if(tp)tp.style.display='none';});}
   });
 }
 
@@ -5748,7 +5826,7 @@ const D={
 'Effective productive hours':'Ефективні продуктивні години','effective':'ефективні',
 'Notifications':'Сповіщення','Mark all as seen':'Позначити всі переглянутими','All':'Усі','Critical':'Критичні','Attention':'Увага','Data':'Дані',
 'No notifications':'Сповіщень немає','Latest complete week · follows the Location / Region filter':'Останній повний тиждень · за фільтром Локація / Регіон','pallets':'палети',
-'Why labor cost per pallet changed':'Чому змінилась вартість палети','Trend':'Тренд','Month pace — pallets':'Темп місяця — палети','Why productivity changed':'Чому змінилась продуктивність','Cost / pallet':'Ціна палети','Productivity':'Продуктивність',
+'Why labor cost per pallet changed':'Чому змінилась вартість палети','Trend':'Тренд','Month pace — pallets':'Темп місяця — палети','Month pace — hours':'Темп місяця — години','Month pace — pallets / hr':'Темп місяця — пал/год','Month pace — cost / pallet':'Темп місяця — ціна палети','Pal / hr':'Пал/год','Why productivity changed':'Чому змінилась продуктивність','Cost / pallet':'Ціна палети','Productivity':'Продуктивність',
 'Productivity mode: pallets ÷ productive hours (same as the Prod line); non-productive hours do not count. Green raised productivity, red lowered it.':'Режим «Продуктивність»: палети ÷ продуктивні години (як рядок «Прод.»); непродуктивні години не враховуються. Зелене підняло продуктивність, червоне знизило.',
 'Each bar = how much this factor changed the cost of one pallet. Red raised it, green lowered it.':'Кожен стовпець — на скільки цей фактор змінив вартість однієї палети. Червоне підняло, зелене знизило.',
 'Hourly rate — labor cost (Costs2) ÷ all Deputy hours.':'Ставка/год — витрати на працю (Costs2) ÷ усі години Deputy.',
