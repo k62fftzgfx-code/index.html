@@ -720,6 +720,7 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 #st-kpi-tip .ft-s{margin-top:7px;font-weight:600}
 #st-kpi-tip .ft-m{color:#8a9dba}
 #st-flow-tip .ft-m{color:#8a9dba}
+#st-flow-tip .ft-l{margin-top:4px;font-size:10.5px;color:#9fb3cc;font-weight:600}
 #st-card-new,#st-card-left,#st-card-avg,#st-card-active{cursor:help}
 .region-seg{position:relative;display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);height:34px;box-sizing:border-box}
 .region-seg button{position:relative;z-index:1;flex:1;min-width:54px;padding:0 12px;background:none;border:0;color:#8a9dba;font:500 12px -apple-system,sans-serif;cursor:pointer;border-radius:9px;transition:color .25s}
@@ -5593,13 +5594,18 @@ function renderStaff(){
 
   // ---------- hires vs leavers vs transfers ----------
   const hireW={},leaveW={},hireN={},leaveN={},tinW={},toutW={},tinN={},toutN={};
-  const push=(W,N,k,txt)=>{W[k]=(W[k]||0)+1;(N[k]=N[k]||[]).push(txt);};
+  const push=(W,N,k,o)=>{W[k]=(W[k]||0)+1;(N[k]=N[k]||[]).push(o);};
   list.forEach(e=>{
-    if(isNewCandidate(e))push(hireW,hireN,staffKey(e.first,GR),e.name+' ('+abbr(e.g.firstLoc)+')');
-    if(isLeaver(e))push(leaveW,leaveN,staffKey(e.g.last,GR),e.name+' ('+abbr(e.g.lastLoc)+')');
-    else if(isTransferOut(e))push(toutW,toutN,staffKey(e.last,GR),e.name+' '+abbr(e.loc)+' → '+abbr(e.g.lastLoc));
+    if(isNewCandidate(e))push(hireW,hireN,staffKey(e.first,GR),{n:e.name,loc:abbr(e.g.firstLoc),dt:e.first});
+    if(isLeaver(e))push(leaveW,leaveN,staffKey(e.g.last,GR),{n:e.name,loc:abbr(e.g.lastLoc),dt:e.g.last});
+    else if(isTransferOut(e))push(toutW,toutN,staffKey(e.last,GR),{n:e.name,loc:abbr(e.loc),dt:e.last,x:'→ '+abbr(e.g.lastLoc)});
   });
-  transferIns.forEach(t=>push(tinW,tinN,staffKey(t.dt,GR),t.e.name+' '+abbr(t.to)+' ← '+abbr(t.from)));
+  transferIns.forEach(t=>push(tinW,tinN,staffKey(t.dt,GR),{n:t.e.name,loc:abbr(t.to),dt:t.dt,x:'← '+abbr(t.from)}));
+  // grouped by location (biggest group first), inside by date
+  const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+  const groupList=a=>{if(!a||!a.length)return'';const by={};a.forEach(o=>{(by[o.loc]=by[o.loc]||[]).push(o);});
+    return Object.entries(by).sort((x,y)=>y[1].length-x[1].length||x[0].localeCompare(y[0])).map(([l,arr])=>
+      `<div class="ft-l">${l} (${arr.length})</div><div class="ft-g">`+arr.sort((x,y)=>x.dt-y.dt).map(o=>`<div>• ${o.n}${o.x?` <span style="color:#d9c86a">${o.x}</span>`:''} <span class="ft-m">· ${md(o.dt)}</span></div>`).join('')+'</div>').join('');};
   const cFlow=document.getElementById('stFlowChart'),sFlow=document.getElementById('st-scroll-flow');
   resizeCanvas(cFlow,sFlow,wkKeys.length,true,adaptH(sFlow,SH,1.7));
   if(window.stFlowInst){window.stFlowInst.destroy();window.stFlowInst=null;}
@@ -5615,6 +5621,7 @@ function renderStaff(){
       if(x!==null&&dn){ctx.textBaseline='top';ctx.fillText(dn,x,bot+4);}});
     ctx.restore();}};
   const TRC='#d9c86a';
+  const flowSide=ch=>{const y=ch._my,ys=ch.scales.y;return (y==null||!ys)?0:(y<ys.getPixelForValue(0)?1:-1);};
   window.stFlowInst=new Chart(cFlow,{data:{labels,datasets:[
       {type:'bar',label:'New hires',data:wkKeys.map(k=>hireW[k]||0),backgroundColor:selCol('#78c3a5'),stack:'f',maxBarThickness:30},
       {type:'bar',label:'Transfers',data:wkKeys.map(k=>tinW[k]||0),backgroundColor:selCol(TRC),stack:'f',maxBarThickness:30},
@@ -5622,11 +5629,14 @@ function renderStaff(){
       {type:'bar',label:'Transfers',data:wkKeys.map(k=>-(toutW[k]||0)),backgroundColor:selCol(TRC),stack:'f',maxBarThickness:30}]},
     plugins:[flowLabels],
     options:{responsive:false,maintainAspectRatio:false,animation:{duration:450},layout:{padding:{top:18,bottom:16,right:10}},interaction:{mode:'index',intersect:false},onClick:onSel,
-      plugins:{legend:{display:false},tooltip:{enabled:false,external:ctx=>stChartTip(ctx,i=>{const k=wkKeys[i];
-        const grid=a=>a&&a.length?`<div class="ft-g">${a.map(n=>`<div>• ${n}</div>`).join('')}</div>`:'';
-        const sec=(col,lab,a)=>a&&a.length?`<div class="ft-s" style="color:${col}">${lab}: ${a.length}</div>${grid(a)}`:'';
-        const body=sec('#78c3a5',T('New hires','Новачки'),hireN[k])+sec('#e08a82',T('Leavers','Звільнені'),leaveN[k])+sec(TRC,T('Transferred in','Переведені сюди'),tinN[k])+sec(TRC,T('Transferred out','Переведені звідси'),toutN[k]);
-        return `<div class="ft-h">${labels[i]}</div>`+(body||`<div class="ft-m">${T('No changes','Без змін')}</div>`);})}},
+      onHover:(ev,els,ch)=>{ch._my=ev.y;const side=ev.y<ch.scales.y.getPixelForValue(0)?1:-1;if(ch._side!==side){ch._side=side;const el=document.getElementById('st-flow-tip');if(el)el._di=null;if(ch._tipCtx)try{ch.options.plugins.tooltip.external(ch._tipCtx);}catch(e){}}},
+      plugins:{legend:{display:false},tooltip:{enabled:false,external:ctx=>{ctx.chart._tipCtx=ctx;stChartTip(ctx,i=>{const k=wkKeys[i];const side=flowSide(ctx.chart);
+        const sec=(col,lab,a)=>a&&a.length?`<div class="ft-s" style="color:${col}">${lab}: ${a.length}</div>${groupList(a)}`:'';
+        // above zero: new hires + transferred in; below zero: leavers + transferred out
+        const up=sec('#78c3a5',T('New hires','Новачки'),hireN[k])+sec(TRC,T('Transferred in','Переведені сюди'),tinN[k]);
+        const dn=sec('#e08a82',T('Leavers','Звільнені'),leaveN[k])+sec(TRC,T('Transferred out','Переведені звідси'),toutN[k]);
+        const body=side>0?up:side<0?dn:up+dn;
+        return `<div class="ft-h">${labels[i]}</div>`+(body||`<div class="ft-m">${side>0?T('No new hires','Новачків немає'):side<0?T('Nobody left','Ніхто не пішов'):T('No changes','Без змін')}</div>`);});}}},
       scales:{x:{...ax,stacked:true},y:{...ax,stacked:true,grace:'18%',ticks:{...ax.ticks,precision:0,callback:v=>Math.abs(v)}}}}});
   window.stWkKeys=wkKeys;
   sHead.scrollLeft=sHead.scrollWidth;sFlow.scrollLeft=sFlow.scrollWidth;
