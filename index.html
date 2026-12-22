@@ -435,7 +435,7 @@ body.auth-locked{overflow:hidden}
 .fu-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
 .fu-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .fu-grid2>*,#fu-drivers .chart-card{min-width:0}
-.fu-grid2.fu-top{align-items:start}
+
 #tab-fuel{max-width:100%;overflow-x:hidden}
 .fu-sub{font-size:10.5px;color:#6a7d9a;margin:-6px 0 8px}
 .fu-sub2{font-size:11.5px;color:#7a8daa;margin:-2px 0 10px}
@@ -481,7 +481,7 @@ body.auth-locked{overflow:hidden}
 .fu-wk i.n{background:rgba(255,255,255,.04);color:#5d6d88}
 .fu-wk i.flag{background:rgba(150,160,180,.16);color:#aeb9cc;cursor:help;outline:1px dashed rgba(170,180,200,.35)}
 .fu-wk i.flag::after{content:' ⓘ';font-size:9px}
-.fu-tip{position:fixed;z-index:3000;display:none;max-width:300px;background:rgba(11,17,33,.97);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#c8d8f0;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.fu-tip{position:fixed;z-index:3000;display:none;max-width:380px;background:rgba(11,17,33,.97);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.5;color:#c8d8f0;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .fu-tip b{color:#fff}
 .fu-foot{font-size:10.5px;color:#5d6d88;margin:14px 0 4px;line-height:1.6}
 .fu-empty{color:#7a8daa;font-size:12px;padding:14px 4px}
@@ -530,6 +530,36 @@ body.auth-locked{overflow:hidden}
 .fu-trend .t{font-size:11.5px;color:#c8d8f0;font-weight:600;margin-bottom:4px}
 .fu-trend .t span{color:#8a9dba;font-weight:400}
 .fu-st-live{color:#e3ae72}.fu-st-pre{color:#8a9dba}.fu-st-fin{color:#78c3a5}
+
+.fu-grid2.fu-top>.chart-card{display:flex;flex-direction:column}
+.fu-grid2.fu-top>.chart-card>.fu-ch,.fu-grid2.fu-top>.chart-card>#fu-heat{flex:1}
+#fu-heat{display:flex;flex-direction:column;justify-content:center}
+.fu-nav{position:relative}
+.fu-pick{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#e8eefb;font:500 12.5px -apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+.fu-pick:hover,.fu-pick.open{border-color:rgba(120,195,165,.5)}
+.fu-pick svg{color:#8fd3b6}
+.fu-cal{display:none;position:absolute;top:42px;left:0;width:max-content;z-index:1500;background:#0c1424;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.fu-cal.on{display:block}
+.fu-cal .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:10px}
+.fu-cal .hd button{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#c8d8f0;cursor:pointer;font-size:15px}
+.fu-cal .hd button:disabled{opacity:.3;cursor:default}
+.fu-cal .hint{font-size:11px;color:#8a9dba}
+.fu-cal .ms{display:flex;gap:28px}
+.fu-cal .m .mt{font-size:12.5px;font-weight:600;color:#fff;text-align:center;margin-bottom:6px;text-transform:capitalize}
+.fu-cal table{border-collapse:separate;border-spacing:0 2px;font-size:12px}
+.fu-cal th{color:#6a7d9a;font-weight:500;font-size:10.5px;width:32px;min-width:32px;padding:2px 0;text-align:center}
+.fu-cal th.cw,.fu-cal td.cw{width:44px;min-width:44px;color:#7a8daa;font-size:10.5px;text-align:left;padding-left:4px}
+.fu-cal td{width:32px;min-width:32px;height:30px;text-align:center;color:#dbe4f4;cursor:pointer;position:relative}
+.fu-cal td.o{color:#4d5c75}
+.fu-cal td.na{color:#3d4a60;cursor:default}
+.fu-cal td.today{box-shadow:inset 0 0 0 1.5px #8fd3b6;border-radius:8px}
+.fu-cal td.hov{background:rgba(120,195,165,.14)}
+.fu-cal td.sel{background:rgba(120,195,165,.32);color:#fff;font-weight:600}
+.fu-cal td.cw.sel,.fu-cal td.cw.hov{color:#c8f0de}
+.fu-cal tr td:first-child{border-radius:8px 0 0 8px}.fu-cal tr td:last-child{border-radius:0 8px 8px 0}
+.fu-cal .foot{margin-top:8px;font-size:11px;color:#8a9dba;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.fu-cal .foot button{background:none;border:1px solid rgba(255,255,255,.14);color:#c8d8f0;border-radius:8px;padding:4px 10px;font-size:11px;cursor:pointer}
+@media (max-width:900px){.fu-cal .ms{flex-direction:column}.fu-cal{left:-40px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="glass-theme">
@@ -1457,8 +1487,7 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
       <select id="fu-gsel" class="simple-select fu-gsel" onchange="fuSetGran(this.value)">
         <option value="day" data-ft="Day|День"></option><option value="week" data-ft="Week|Тиждень"></option><option value="4w" data-ft="4 weeks|4 тижні"></option><option value="month" data-ft="Month|Місяць"></option><option value="quarter" data-ft="Quarter|Квартал"></option><option value="year" data-ft="Year|Рік"></option><option value="custom" data-ft="Custom dates|Свої дати"></option>
       </select>
-      <div class="fu-nav" id="fu-per-box"><button class="fu-arr" onclick="fuStep(-1)" title="‹">‹</button><select id="fu-per" class="simple-select fu-per" onchange="fu.key=this.value;renderFuel()"></select><button class="fu-arr" onclick="fuStep(1)" title="›">›</button></div>
-      <div class="fu-dates" id="fu-dates-box" style="display:none"><input type="date" id="fu-from" onchange="fuSetDates()"><span>–</span><input type="date" id="fu-to" onchange="fuSetDates()"></div>
+      <div class="fu-nav" id="fu-per-box"><button class="fu-arr" onclick="fuStep(-1)">‹</button><button class="fu-pick" id="fu-pick" onclick="fuCalToggle(event)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="fu-pick-txt"></span></button><select id="fu-per" class="simple-select fu-per" onchange="fu.key=this.value;renderFuel()"></select><button class="fu-arr" onclick="fuStep(1)">›</button><div class="fu-cal" id="fu-cal" onclick="event.stopPropagation()"></div></div>
       <div class="fu-seg" id="fu-haul">
         <button data-h="all" class="on" onclick="fuSetHaul('all')" data-ft="All|Усі"></button>
         <button data-h="LH" onclick="fuSetHaul('LH')">Long</button>
@@ -6739,30 +6768,84 @@ function fuSetView(v){fu.view=v;renderFuel();}
 function fuSetGran(g){if(g===fu.gran)return;fu.gran=g;fu.key='';fu.tsel=null;if(g==='custom'&&!fu.from){fu.to=FUEL.config.today;fu.from=fuAdd(fu.to,-29);}renderFuel();}
 function fuPeriodList(){ // newest first
   const today=FUEL.config.today;
-  if(fu.gran==='4w'){const out=[];let a=fuAdd(today,-fuDow(today)-21);const stop=fuAdd(FD.first,-fuDow(FD.first)-21);while(a>=stop&&out.length<120){out.push({key:a,a,b:fuAdd(a,27)});a=fuAdd(a,-7);}return out;}
+  if(fu.gran==='4w'){const out=[];let a=fuAdd(today,-fuDow(today));const stop=fuAdd(FD.first,-fuDow(FD.first)-21);while(a>=stop&&out.length<120){out.push({key:a,a,b:fuAdd(a,27)});a=fuAdd(a,-7);}return out;}
   return fuBuckets(fu.gran,fuBucketOf(fu.gran,FD.first).a,today).reverse();
 }
-function fuStep(dir){const L=fuPeriodList();const i=L.findIndex(b=>b.key===fu.key);const j=i-dir;if(j<0||j>=L.length)return;fu.key=L[j].key;renderFuel();}
+function fuStep(dir){
+  if(fu.gran==='custom'){const n=fuDays(fu.from,fu.to)+1;const f=fuAdd(fu.from,dir*n),t=fuAdd(fu.to,dir*n);if(t>FUEL.config.today||f<(FUEL.config.historyFrom||FD.first))return;fu.from=f;fu.to=t;renderFuel();return;}
+  const L=fuPeriodList();const i=L.findIndex(b=>b.key===fu.key);const j=i-dir;if(j<0||j>=L.length)return;fu.key=L[j].key;renderFuel();}
 function fuSetHaul(h){fu.haul=h;fu.tsel=null;renderFuel();}
 function fuSetDates(){let a=document.getElementById('fu-from').value,b=document.getElementById('fu-to').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];fu.from=a;fu.to=b;renderFuel();}
 function fuSetStatus(s){fu.status=s;renderFuel();}
 function fuSeg(id,val,attr){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset[attr||'m']===String(val)));}
+const fuCalMode=()=>['day','week','4w','custom'].includes(fu.gran);
 function fuControls(){
   fuSeg('fu-views',fu.view,'v');fuSeg('fu-haul',fu.haul,'h');
   fuSeg('fu-mir-mode',fu.mirPct?'p':'n');fuSeg('fu-par-mode',fu.parBy);fuSeg('fu-tr-dim',fu.trDim);fuSeg('fu-tr-mode',fu.trPct?'p':'n');fuSeg('fu-gap-mode',fu.gapBy);
   const gs=document.getElementById('fu-gsel');if(gs.value!==fu.gran)gs.value=fu.gran;
-  const custom=fu.gran==='custom';
-  document.getElementById('fu-per-box').style.display=custom?'none':'';
-  document.getElementById('fu-dates-box').style.display=custom?'':'none';
-  if(custom){const f=document.getElementById('fu-from'),t=document.getElementById('fu-to');f.value=fu.from;t.value=fu.to;[f,t].forEach(x=>{x.min=FUEL.config.historyFrom||FD.first;x.max=FUEL.config.today;});return;}
-  const sel=document.getElementById('fu-per');const list=fuPeriodList();
-  if(!fu.key||!list.some(b=>b.key===fu.key))fu.key=list[0]?list[0].key:'';
-  const html=list.map(b=>`<option value="${b.key}">${fuEsc(fuLabel(fu.gran,b))}</option>`).join('');
-  if(sel._html!==html){sel.innerHTML=html;sel._html=html;}
-  sel.value=fu.key;
-  const i=list.findIndex(b=>b.key===fu.key);const arr=document.querySelectorAll('#fu-per-box .fu-arr');
-  arr[0].disabled=i>=list.length-1;arr[1].disabled=i<=0;
+  const cal=fuCalMode();const sel=document.getElementById('fu-per');const selBox=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('custom-dropdown')?sel.nextElementSibling:sel;
+  document.getElementById('fu-pick').style.display=cal?'':'none';selBox.style.display=cal?'none':'';
+  const arr=document.querySelectorAll('#fu-per-box .fu-arr');
+  if(fu.gran==='custom'){
+    if(!fu.from){fu.to=FUEL.config.today;fu.from=fuAdd(fu.to,-29);}
+    document.getElementById('fu-pick-txt').textContent=`${fuMD(fu.from)} – ${fuMD(fu.to)} ${fu.to.slice(0,4)}`;
+    const n=fuDays(fu.from,fu.to)+1;arr[0].disabled=fuAdd(fu.from,-n)<(FUEL.config.historyFrom||FD.first);arr[1].disabled=fuAdd(fu.to,n)>FUEL.config.today;
+    return;}
+  const list=fuPeriodList();
+  if(!fu.key||!list.some(b=>b.key===fu.key)){fu.key=fu.gran==='4w'?fuAdd(FUEL.config.today,-fuDow(FUEL.config.today)-21):(list[0]?list[0].key:'');if(!list.some(b=>b.key===fu.key))fu.key=list[0]?list[0].key:'';}
+  const cur=list.find(b=>b.key===fu.key)||list[0];
+  if(cal)document.getElementById('fu-pick-txt').textContent=fuLabel(fu.gran,cur);
+  else{const html=list.map(b=>`<option value="${b.key}">${fuEsc(fuLabel(fu.gran,b))}</option>`).join('');if(sel._html!==html){sel.innerHTML=html;sel._html=html;}sel.value=fu.key;}
+  const i=list.findIndex(b=>b.key===fu.key);arr[0].disabled=i>=list.length-1;arr[1].disabled=i<=0;
+  if(document.getElementById('fu-cal').classList.contains('on'))fuCalRender();
 }
+
+// ---------- calendar picker (weeks Sun–Sat with CW numbers) ----------
+const fuCal={m:'',pick:''};
+function fuCalToggle(e){if(e)e.stopPropagation();const c=document.getElementById('fu-cal');const on=!c.classList.contains('on');
+  if(on){const R=fuRange();fuCal.m=(R.b>FUEL.config.today?FUEL.config.today:R.b).slice(0,7);fuCal.pick='';fuCalRender();}
+  c.classList.toggle('on',on);document.getElementById('fu-pick').classList.toggle('open',on);}
+function fuCalClose(){const c=document.getElementById('fu-cal');if(c){c.classList.remove('on');document.getElementById('fu-pick').classList.remove('open');}}
+document.addEventListener('click',()=>fuCalClose());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fuCalClose();});
+function fuMonthAdd(ym,n){const [y,m]=ym.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7);}
+function fuCalRange(day){ // range highlighted when hovering / clicking this day
+  const g=fu.gran;const ws=fuAdd(day,-fuDow(day));
+  if(g==='day')return [day,day];if(g==='week')return [ws,fuAdd(ws,6)];if(g==='4w')return [ws,fuAdd(ws,27)];
+  if(fuCal.pick){return fuCal.pick<day?[fuCal.pick,day]:[day,fuCal.pick];}return [day,day];
+}
+function fuCalRender(){
+  const c=document.getElementById('fu-cal');const today=FUEL.config.today;const first=FUEL.config.historyFrom||FD.first;
+  const R=fuRange();const right=fuCal.m||today.slice(0,7);const left=fuMonthAdd(right,-1);
+  const wd=[...Array(7)].map((_,i)=>new Date(Date.UTC(2026,10,1+i)).toLocaleDateString(fuLoc(),{weekday:'short',timeZone:'UTC'}).slice(0,2));
+  const month=ym=>{const [y,m]=ym.split('-').map(Number);const d1=`${ym}-01`;let ws=fuAdd(d1,-fuDow(d1));const last=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);
+    let rows='';while(ws<=last){let cells='';for(let i=0;i<7;i++){const d=fuAdd(ws,i);const out=d.slice(0,7)!==ym;const na=d>today&&fu.gran!=='4w'&&fu.gran!=='week'||d<first;
+        const cls=[out?'o':'',na?'na':'',d===today?'today':'',d>=R.a&&d<=R.b?'sel':''].filter(Boolean).join(' ');
+        cells+=`<td class="${cls}" data-d="${d}">${+d.slice(8)}</td>`;}
+      const wsel=ws>=R.a&&ws<=R.b&&fu.gran!=='day'&&fu.gran!=='custom';
+      rows+=`<tr><td class="cw ${wsel?'sel':''}" data-d="${ws}">CW${fuCW(ws)}</td>${cells}</tr>`;ws=fuAdd(ws,7);}
+    return `<div class="m"><div class="mt">${new Date(d1+'T12:00:00Z').toLocaleDateString(fuLoc(),{month:'long',year:'numeric',timeZone:'UTC'})}</div><table><thead><tr><th class="cw">CW</th>${wd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;};
+  const hint={day:ft('Click a day','Клікніть день'),week:ft('Click a week','Клікніть тиждень'),'4w':ft('Click the first week — 4 weeks are taken from it','Клікніть перший тиждень — від нього береться 4 тижні'),custom:fuCal.pick?ft('Now click the last day','Тепер клікніть останній день'):ft('Click the first day, then the last','Клікніть перший день, потім останній')}[fu.gran];
+  c.innerHTML=`<div class="hd"><button onclick="fuCal.m=fuMonthAdd(fuCal.m||'${right}',-1);fuCalRender()" ${left<=first.slice(0,7)?'disabled':''}>‹</button><span class="hint">${hint}</span><button onclick="fuCal.m=fuMonthAdd(fuCal.m||'${right}',1);fuCalRender()" ${right>=today.slice(0,7)?'disabled':''}>›</button></div>
+    <div class="ms">${month(left)}${month(right)}</div>
+    <div class="foot"><span>${ft('Selected','Вибрано')}: <b style="color:#fff">${fuMD(R.a)} – ${fuMD(R.b)} ${R.b.slice(0,4)}</b></span><button onclick="fuCalToday()">${ft('Current','Поточний')}</button></div>`;
+  c.querySelectorAll('td[data-d]').forEach(td=>{
+    td.onmouseenter=()=>{if(td.classList.contains('na'))return;const [a,b]=fuCalRange(td.dataset.d);c.querySelectorAll('td[data-d]').forEach(x=>{const d=x.dataset.d;x.classList.toggle('hov',x.classList.contains('cw')?(fu.gran!=='day'&&fu.gran!=='custom'&&d>=a&&d<=b):(d>=a&&d<=b));});};
+    td.onclick=()=>fuCalPick(td);});
+  c.onmouseleave=()=>c.querySelectorAll('td.hov').forEach(x=>x.classList.remove('hov'));
+}
+function fuCalPick(td){
+  if(td.classList.contains('na'))return;const d=td.dataset.d;const today=FUEL.config.today;
+  if(fu.gran==='custom'){
+    if(td.classList.contains('cw'))return;
+    if(!fuCal.pick){fuCal.pick=d;fuCalRender();return;}
+    let a=fuCal.pick,b=d;if(a>b)[a,b]=[b,a];if(b>today)b=today;fu.from=a;fu.to=b;fuCal.pick='';fuCalClose();renderFuel();return;}
+  const ws=fuAdd(d,-fuDow(d));
+  if(fu.gran==='day'){if(td.classList.contains('cw'))return;fu.key=d;}
+  else{if(ws>today)return;fu.key=ws;}
+  fuCalClose();renderFuel();
+}
+function fuCalToday(){const t=FUEL.config.today;if(fu.gran==='custom'){fu.to=t;fu.from=fuAdd(t,-29);}else if(fu.gran==='4w')fu.key=fuAdd(t,-fuDow(t)-21);else if(fu.gran==='week')fu.key=fuAdd(t,-fuDow(t));else fu.key=t;fuCalClose();renderFuel();}
 function fuMsg(html,cls){const m=document.getElementById('fu-msg');if(!html){m.style.display='none';return;}m.className='fu-msg '+(cls||'info');m.innerHTML=html;m.style.display='block';}
 function fuTexts(){document.querySelectorAll('#tab-fuel [data-ft]').forEach(el=>{const [en,uk]=el.dataset.ft.split('|');el.textContent=ft(en,uk);});
   const q=document.getElementById('fu-q');if(q)q.placeholder=ft('Find driver or truck…','Пошук водія або трака…');
@@ -6931,6 +7014,13 @@ function fuHeat(R){
     return `<td style="background:${col}" data-tip="${fuEsc(tip)}">${c.pct>0?'+':'−'}${Math.abs(c.pct).toFixed(1)}%<small>${c.ex>0?'+':'−'}${fuNum(Math.abs(c.ex),0)} gal · ${c.n} ${ft('tr.','тр.')} · ${c.mpg.toFixed(2)}</small></td>`;};
   document.getElementById('fu-heat').innerHTML=rows.length?`<table class="fu-heat"><thead><tr><th class="l"></th>${hs.map(h=>`<th>${FU_HS[h]}</th>`).join('')}<th>${ft('All','Усі')}</th></tr></thead><tbody>${makes.map(m=>`<tr><td class="l">${fuEsc(m)}</td>${hs.map(h=>td(m,h)).join('')}${td(m,null)}</tr>`).join('')}<tr><td class="l"><b>${ft('All makes','Усі марки')}</b></td>${hs.map(h=>td(null,h)).join('')}${td(null,null)}</tr></tbody></table>`:`<div class="fu-empty">${ft('No trucks','Немає траків')}</div>`;
 }
+// HTML tooltip for charts whose tooltip would be cut off by the card
+function fuExtTip(ctx){const el=document.getElementById('fu-tip');if(!el)return;const t=ctx.tooltip;
+  if(!t||t.opacity===0){el.style.display='none';return;}
+  const title=(t.title||[]).map(x=>`<b>${fuEsc(x)}</b>`).join('<br>');const body=(t.body||[]).flatMap(b=>b.lines).map(x=>fuEsc(x.trim())).join('<br>');
+  el.innerHTML=title+(body?'<br>'+body:'');el.style.display='block';
+  const r=ctx.chart.canvas.getBoundingClientRect();const w=el.offsetWidth,h=el.offsetHeight;let x=r.left+t.caretX+14,y=r.top+t.caretY+14;
+  if(x+w>innerWidth-8)x=r.left+t.caretX-w-14;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);el.style.left=x+'px';el.style.top=y+'px';}
 function fuTrucks(R){
   const rows=fuTruckRows(R);const dim=fu.trDim;const P=fu.trPct;
   const key=r=>dim==='haul'?FU_HS[r.haul]:(r[dim]||'—');
@@ -6945,8 +7035,8 @@ function fuTrucks(R){
   fuMk('fu-c-tr',{type:'bar',plugins:[side],data:{labels:G.map(g=>`${g.k} · ${tot(g)}`),datasets:['ok','near','no'].map(s=>({label:fuStLbl(s),data:G.map(g=>val(g,s)),backgroundColor:FU_C[s]+'d0',stack:'s',barThickness:18,borderRadius:3}))},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:0},layout:{padding:{right:74}},
       onClick:(e,els)=>{if(!els.length)return;const el=els[0];fu.tsel={dim,k:G[el.index].k,s:['ok','near','no'][el.datasetIndex]};fuTruckSel(rows);},
-      onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default';},
-      plugins:{legend:{display:false},tooltip:{...FU_TT,mode:'nearest',intersect:true,callbacks:{title:i=>{const g=G[i[0].dataIndex],s=['ok','near','no'][i[0].datasetIndex];return `${g.k} — ${fuStLbl(s)}: ${g[s].length} ${ft('of','з')} ${tot(g)}`;},
+      onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default';if(!els.length){const t=document.getElementById('fu-tip');if(t)t.style.display='none';}},
+      plugins:{legend:{display:false},tooltip:{enabled:false,external:fuExtTip,mode:'nearest',intersect:true,callbacks:{title:i=>{const g=G[i[0].dataIndex],s=['ok','near','no'][i[0].datasetIndex];return `${g.k} — ${fuStLbl(s)}: ${g[s].length} ${ft('of','з')} ${tot(g)}`;},
         label:c=>{const L=G[c.dataIndex][['ok','near','no'][c.datasetIndex]].slice().sort((a,b)=>a.pct-b.pct);const out=L.slice(0,10).map(t=>` ${t.name} · ${t.mpg.toFixed(2)} / ${t.norm.toFixed(2)}${t.drivers[0]?' · '+t.drivers[0]:''}`);if(L.length>10)out.push(` … +${L.length-10} — ${ft('click for all','клік — усі')}`);return out;}}}},
       scales:{x:{...fuAy,stacked:true,beginAtZero:true,max:P?100:undefined,ticks:{...fuAy.ticks,precision:0,callback:v=>v+(P?'%':'')}},y:{stacked:true,ticks:{color:'#c8d8f0',font:{size:11}},grid:{display:false}}}}});
   document.getElementById('fu-l-trucks').innerHTML=['ok','near','no'].map(s=>`<span class="leg-item"><span class="leg-box" style="background:${FU_C[s]}"></span>${fuStLbl(s)}</span>`).join('')+`<span class="leg-item" style="color:#6a7d9a">${ft('number after the name = trucks','число біля назви = траків')}</span>`;
