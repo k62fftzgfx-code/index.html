@@ -388,6 +388,23 @@ if(window.Chart){
   .wf-week:hover { background: #101a2e; }
   .wf-week input[type=checkbox] { width: 12px; height: 12px; cursor: pointer; accent-color: #5a9cc4; flex-shrink: 0; }
   .wf-week.hidden { display: none; }
+
+/* ---- login ---- */
+#auth-ov,#auth-empty{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:radial-gradient(1200px 700px at 30% 20%,rgba(120,195,165,.10),transparent 60%),rgba(6,10,20,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#auth-ov.on,#auth-empty{display:flex}
+body.auth-locked{overflow:hidden}
+.auth-card{width:min(340px,calc(100vw - 32px));padding:28px 26px 24px;border-radius:20px;background:rgba(17,26,44,.92);border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 70px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:11px;text-align:center}
+.auth-logo{width:46px;height:46px;margin:0 auto 4px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 16px -apple-system,sans-serif;color:#06150f;background:linear-gradient(135deg,#9fe0c4,#78c3a5);box-shadow:0 8px 22px rgba(120,195,165,.35)}
+.auth-title{font:600 16px -apple-system,sans-serif;color:#e6edf8}
+.auth-sub{font-size:12px;color:#8a9dba;margin-bottom:6px}
+.auth-card input{height:40px;padding:0 13px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:#0c1424;color:#e6edf8;font-size:13.5px;outline:none;transition:border-color .2s,box-shadow .2s}
+.auth-card input:focus{border-color:rgba(120,195,165,.6);box-shadow:0 0 0 3px rgba(120,195,165,.15)}
+.auth-card button{height:40px;margin-top:4px;border:0;border-radius:11px;cursor:pointer;font:600 13.5px -apple-system,sans-serif;color:#06150f;background:linear-gradient(135deg,#9fe0c4,#78c3a5);transition:filter .2s,transform .1s}
+.auth-card button:hover{filter:brightness(1.07)}.auth-card button:active{transform:scale(.98)}.auth-card button:disabled{opacity:.6;cursor:default}
+.auth-err{min-height:16px;font-size:12px;color:#e08a82}
+#auth-chip{position:fixed;top:18px;right:214px;z-index:700;height:30px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 4px 0 11px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:500 11.5px -apple-system,sans-serif;color:#c8d8f0}
+#auth-chip button{width:24px;height:22px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:#8a9dba;cursor:pointer;transition:background .2s,color .2s}
+#auth-chip button:hover{background:rgba(224,138,130,.15);color:#e08a82}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="glass-theme">
@@ -1474,7 +1491,7 @@ const PERSIST_IDS=['thr-markham','thr-markham-east','thr-reno','thr-stockton','t
 
 // ---- Supervisor premium (R/C method) parameters panel ----
 const PM_LOCS=[['Markham, IL West','mrk',[8,8,9,10],0],['San Bernardino, CA','sbd',[8,9,9,10],0],['Stockton, CA','stk',[8,9,10,10],2],['Reno, NV','rno',[8,9,10,10],0],['Denver, CO','den',[6,7,8,9],1],['Greenville, SC','grv',[6,7,8,9],1]];
-const PM_PEOPLE_DEFAULT=['MRK | Igor Makoshenets | 0','MRK | Maksym Didyk | 0','MRK | Oleh Bybyk | 0','MRK | Oleksandr Zakatov | 0','MRK | Roman Dosiak | 0','MRK | Andrii Petriv | 0','MRK | Vitalii Yatsyk | 0','MRK | Yurii Sushnov | 0 | 43','MRK | Yurii Ivanchuk | excl','SBD | Courtney Meza | 0','SBD | Omar Meza | 0','RNO | Vitalii Nikolaichuk | 30','RNO | Mykola Sushytskyi | 60'].join('\n');
+const PM_PEOPLE_DEFAULT=''; // list comes from the server after login (only the user's locations)
 (function buildPmPanel(){
   const host=document.getElementById('pm-panel');if(!host)return;
   const ids=[];
@@ -5976,13 +5993,97 @@ function renderCapacity(){
 }
 
 
+// ===================== LOGIN / ACCESS =====================
+// The data API returns nothing without a valid login; each user gets only their own locations and tabs.
+const AUTH_KEY='fb_auth';
+function authT(en,uk){let l='en';try{l=localStorage.getItem('dash-lang')||document.documentElement.lang||'en';}catch(e){}return l==='uk'?uk:en;}
+function authGet(){try{const a=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(a&&a.token&&a.exp>Date.now())return a;}catch(e){}return null;}
+function authClear(){try{localStorage.removeItem(AUTH_KEY);}catch(e){}}
+function authStart(){if(authGet())loadData();else authShow();}
+function authShow(reason){
+  let ov=document.getElementById('auth-ov');
+  if(!ov){
+    ov=document.createElement('div');ov.id='auth-ov';
+    ov.innerHTML=`<form class="auth-card" id="auth-form" autocomplete="on">
+      <div class="auth-logo">FB</div>
+      <div class="auth-title">${authT('Warehouse Operations Dashboard','Дашборд складських операцій')}</div>
+      <div class="auth-sub">${authT('Sign in to see your data','Увійдіть, щоб побачити свої дані')}</div>
+      <input id="auth-login" name="username" autocomplete="username" placeholder="${authT('Login','Логін')}" autocapitalize="none" spellcheck="false">
+      <input id="auth-pass" name="password" type="password" autocomplete="current-password" placeholder="${authT('Password','Пароль')}">
+      <div class="auth-err" id="auth-err"></div>
+      <button type="submit" id="auth-btn">${authT('Sign in','Увійти')}</button>
+    </form>`;
+    document.body.appendChild(ov);
+    document.getElementById('auth-form').addEventListener('submit',e=>{e.preventDefault();authLogin();});
+  }
+  document.getElementById('auth-err').textContent=reason==='expired'?authT('Session expired — please sign in again','Сесія закінчилась — увійдіть ще раз'):'';
+  ov.classList.add('on');document.body.classList.add('auth-locked');
+  setTimeout(()=>{const f=document.getElementById('auth-login');if(f)f.focus();},50);
+}
+async function authLogin(){
+  const l=document.getElementById('auth-login').value.trim(),p=document.getElementById('auth-pass').value;
+  const err=document.getElementById('auth-err'),btn=document.getElementById('auth-btn');
+  if(!l||!p){err.textContent=authT('Enter login and password','Введіть логін і пароль');return;}
+  btn.disabled=true;btn.textContent=authT('Signing in…','Вхід…');err.textContent='';
+  try{
+    const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'login',login:l,password:p})});
+    const j=await res.json();
+    if(j.token){
+      localStorage.setItem(AUTH_KEY,JSON.stringify({token:j.token,name:j.name,role:j.role,locs:j.locs,tabs:j.tabs,exp:Date.now()+(j.expiresIn||21600)*1000-60000}));
+      document.getElementById('auth-pass').value='';
+      document.getElementById('auth-ov').classList.remove('on');document.body.classList.remove('auth-locked');
+      loadData();
+    }else err.textContent=j.error==='locked'?authT('Too many attempts — try again in 15 minutes','Забагато спроб — спробуйте через 15 хвилин'):authT('Wrong login or password','Невірний логін або пароль');
+  }catch(e){err.textContent=authT('No connection to the server','Немає зв’язку з сервером');}
+  btn.disabled=false;btn.textContent=authT('Sign in','Увійти');
+}
+async function authLogout(){
+  const a=authGet();authClear();
+  try{if(a)await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'logout',token:a.token})});}catch(e){}
+  location.reload();
+}
+let AUTH_APPLIED=false;
+function authApply(u){
+  // user name + sign-out button at the top
+  let chip=document.getElementById('auth-chip');
+  if(!chip){chip=document.createElement('div');chip.id='auth-chip';document.body.appendChild(chip);}
+  chip.innerHTML=`<span class="ac-name">${String(u.name||'').replace(/[<>&"]/g,'')}</span><button onclick="authLogout()" title="${authT('Sign out','Вийти')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></button>`;
+  if(AUTH_APPLIED)return;AUTH_APPLIED=true;
+  const isAdmin=u.role==='admin';
+  const allowed=isAdmin?null:(u.locs||[]);
+  if(allowed){
+    // only the user's locations exist on the page
+    document.querySelectorAll('.loc-cb').forEach(c=>{if(!allowed.includes(c.value))c.closest('label').remove();else c.checked=true;});
+    ['west','east'].forEach(r=>{const a=REGIONS[r].filter(l=>allowed.includes(l));REGIONS[r].length=0;a.forEach(l=>REGIONS[r].push(l));});
+    for(let i=PM_LOCS.length-1;i>=0;i--)if(!allowed.includes(PM_LOCS[i][0]))PM_LOCS.splice(i,1);
+    const rs=document.getElementById('region-seg');
+    if(rs&&(!REGIONS.west.length||!REGIONS.east.length)){const box=rs.closest('.ctrl-group')||rs;box.style.display='none';}
+    try{syncRegionUI();}catch(e){}
+  }
+  // tabs
+  const tabs=isAdmin?['operations','staff','finance','fuel']:(u.tabs||[]);
+  const btnOf={operations:0,staff:1,finance:4};
+  const btns=document.querySelectorAll('.tab-btn');
+  Object.entries(btnOf).forEach(([t,i])=>{if(btns[i]&&!tabs.includes(t))btns[i].style.display='none';});
+  const first=['operations','staff','finance'].find(t=>tabs.includes(t));
+  if(!first){
+    const m=document.createElement('div');m.id='auth-empty';
+    m.innerHTML=`<div class="auth-card"><div class="auth-title">${authT('No sections available yet','Поки немає доступних розділів')}</div><div class="auth-sub">${authT('Your section will appear here once it is ready.','Ваш розділ з’явиться тут, щойно буде готовий.')}</div><button onclick="authLogout()">${authT('Sign out','Вийти')}</button></div>`;
+    document.body.appendChild(m);document.body.classList.add('auth-locked');
+  }else if(!tabs.includes(currentTab)){switchTab(first);}
+  try{moveTabGlow();}catch(e){}
+}
+
 async function loadData(){
   const st=document.getElementById('status');
   st.className='status';st.textContent='Loading data from Google Sheets...';
   try{
-    const res=await fetch(API_URL);
+    const auth=authGet();if(!auth){authShow();st.className='status';st.textContent='';return;}
+    const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'data',token:auth.token})});
     if(!res.ok)throw new Error('HTTP '+res.status);
     const json=await res.json();
+    if(json.error==='auth'){authClear();authShow('expired');st.className='status';st.textContent='';return;}
+    if(json.user)authApply(json.user);
     rawData=[];
     if(json.sheets){Object.entries(json.sheets).forEach(([loc,rows])=>{rows.forEach(r=>{r._location=loc;rawData.push(r);});});}
     else if(json.data){rawData=json.data;}
@@ -6003,6 +6104,7 @@ async function loadData(){
     st.className='status ok';
     st.textContent=`✓ Loaded ${rawData.length} ops rows + ${timeData.length} time + ${crossDockData.length} restack + ${invData.amazon.length} amz + ${invData.hd.length} hd · Updated: ${new Date().toLocaleTimeString()}`;
     loadSettings(); // restore saved threshold/shift/workforce settings
+    {const pp=document.getElementById('pm-people');if(pp&&!pp.value.trim()&&json.pmPeople)pp.value=json.pmPeople;}
     renderAll();
   }catch(e){st.className='status err';st.textContent='✗ Error: '+e.message;}
 }
@@ -6085,7 +6187,7 @@ enhanceSelects();
 (function(){const st=document.getElementById('status');if(!st)return;
   const sync=()=>{st.dataset.tip=st.textContent;};
   new MutationObserver(sync).observe(st,{childList:true,characterData:true,subtree:true});sync();})();
-loadData();
+authStart();
 </script>
 <script id="i18n">
 (function(){
