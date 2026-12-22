@@ -432,7 +432,13 @@ body.auth-locked{overflow:hidden}
 .fu-msg{border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;line-height:1.5}
 .fu-msg.info{background:rgba(127,200,216,.08);border:1px solid rgba(127,200,216,.3);color:#bfe3ec}
 .fu-msg.err{background:rgba(224,138,130,.1);border:1px solid rgba(224,138,130,.4);color:#f0c0ba}
-.fu-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fu-kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important;margin-bottom:14px!important}
+.fu-kpis .kpi-card{padding:9px 13px!important;min-height:0!important;height:auto!important}
+.fu-kpis .kpi-bar{display:none}
+.fu-kpis .kpi-label{font-size:10px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu-kpis .kpi-value{font-size:22px!important;line-height:1.15}
+.fu-kpis .kpi-threshold-hint{font-size:10.5px;margin-top:3px;line-height:1.35}
+@media (max-width:1300px){.fu-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 .fu-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .fu-grid2>*,#fu-drivers .chart-card{min-width:0}
 
@@ -494,7 +500,7 @@ body.auth-locked{overflow:hidden}
 .fu-stats div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
 .fu-stats span{display:block;font-size:10px;color:#7a8daa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
 .fu-stats b{font-size:17px;color:#fff}
-@media (max-width:900px){.fu-grid2{grid-template-columns:1fr}.fu-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fu-upd{margin-left:0}.fu-seg{overflow-x:auto;max-width:100%}.fu-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#fu-q{width:100%}}
+@media (max-width:900px){.fu-grid2{grid-template-columns:1fr}.fu-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fu-upd{margin-left:0}.fu-seg{overflow-x:auto;max-width:100%}.fu-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#fu-q{width:100%}}
 .fu-main{border-color:rgba(224,138,130,.35)!important}
 .fu-strip{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12px;color:#8a9dba;margin:-4px 2px 14px}
 .fu-strip b{color:#dbe4f4;font-weight:600}
@@ -560,6 +566,11 @@ body.auth-locked{overflow:hidden}
 .fu-cal .foot{margin-top:8px;font-size:11px;color:#8a9dba;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .fu-cal .foot button{background:none;border:1px solid rgba(255,255,255,.14);color:#c8d8f0;border-radius:8px;padding:4px 10px;font-size:11px;cursor:pointer}
 @media (max-width:900px){.fu-cal .ms{flex-direction:column}.fu-cal{left:-40px}}
+
+.fu-fr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fu-xls{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:10px;border:1px solid rgba(120,195,165,.4);background:rgba(120,195,165,.1);color:#c8f0de;font:500 12.5px -apple-system,sans-serif;cursor:pointer;white-space:nowrap}
+.fu-xls:hover{background:rgba(120,195,165,.2)}
+.fu-xls:disabled{opacity:.55;cursor:wait}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="glass-theme">
@@ -1507,8 +1518,9 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
         <div class="kpi-card"><div class="kpi-label" data-ft="Fleet MPG|MPG парку"></div><div class="kpi-bar" style="background:#7fc8d8"></div><div class="kpi-value" id="fu-k-mpg">—</div><div class="kpi-threshold-hint" id="fu-k-mpg-sub"></div></div>
         <div class="kpi-card"><div class="kpi-label" id="fu-k-q-l"></div><div class="kpi-bar" style="background:#78c3a5"></div><div class="kpi-value" id="fu-k-q">—</div><div class="kpi-threshold-hint" id="fu-k-q-sub"></div></div>
         <div class="kpi-card"><div class="kpi-label" data-ft="Idle time|Холостий хід"></div><div class="kpi-bar" style="background:#e3ae72"></div><div class="kpi-value" id="fu-k-idle">—</div><div class="kpi-threshold-hint" id="fu-k-idle-sub"></div></div>
+        <div class="kpi-card"><div class="kpi-label" data-ft="Miles|Милі"></div><div class="kpi-bar" style="background:#8a9dba"></div><div class="kpi-value" id="fu-k-mi">—</div><div class="kpi-threshold-hint" id="fu-k-mi-sub"></div></div>
+        <div class="kpi-card"><div class="kpi-label" data-ft="Active trucks / drivers|Активні траки / водії"></div><div class="kpi-bar" style="background:#a99bd6"></div><div class="kpi-value" id="fu-k-act">—</div><div class="kpi-threshold-hint" id="fu-k-act-sub"></div></div>
       </div>
-      <div class="fu-strip" id="fu-strip"></div>
       <div class="chart-card" style="margin-bottom:14px"><div class="card-title" id="fu-t-trend"></div><div class="fu-sub" data-ft="Bars: fleet MPG (all miles ÷ all gallons), green on target, yellow almost, red not · dashed: norm · shaded: selected period|Стовпчики: MPG парку (усі милі ÷ усі галони), зелений в цілі, жовтий майже, червоний ні · пунктир: норма · підсвічено: вибраний період"></div><div class="fu-trend" id="fu-trend-box"></div></div>
       <div class="fu-grid2">
         <div class="chart-card"><div class="fu-head"><div class="card-title" style="margin:0" id="fu-t-mirror"></div><div class="fu-seg fu-mini" id="fu-mir-mode"><button data-m="n" onclick="fu.mirPct=false;renderFuel()" data-ft="Count|Кількість"></button><button data-m="p" onclick="fu.mirPct=true;renderFuel()">%</button></div></div><div class="fu-sub" id="fu-s-mirror"></div><div class="fu-ch" style="height:260px"><canvas id="fu-c-mirror"></canvas></div><div class="legend" id="fu-l-mirror"></div></div>
@@ -1545,7 +1557,7 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
       <div class="chart-card">
         <div class="fu-filters">
           <div class="fu-chips" id="fu-st"></div>
-          <input id="fu-q" oninput="fu.q=this.value;renderFuel()" autocomplete="off">
+          <div class="fu-fr"><input id="fu-q" oninput="fu.q=this.value;renderFuel()" autocomplete="off"><button class="fu-xls" id="fu-xls" onclick="fuExport()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span data-ft="Excel: bonus drivers|Excel: водії з бонусом"></span></button></div>
         </div>
         <div class="fu-tw fu-tw-tall"><table class="fu-t" id="fu-t-drv"></table></div>
       </div>
@@ -6642,7 +6654,7 @@ if(document.readyState==='complete')init();else window.addEventListener('load',i
 <script>
 // ===================== FUEL BONUS (Samsara, daily data) =====================
 let FUEL=null, FD=null, fuCharts={};
-const fu={view:'park',gran:'4w',key:'',from:'',to:'',haul:'all',status:'all',q:'',allGap:false,allTrucks:false,tsel:null,mirPct:false,parBy:'d',trDim:'make',trPct:false,gapBy:'mpg',sort:{dr:['extra',-1],tr:['pct',1]}};
+const fu={view:'park',gran:'4w',key:'',from:'',to:'',rng:false,haul:'all',status:'all',q:'',allGap:false,allTrucks:false,tsel:null,mirPct:false,parBy:'d',trDim:'make',trPct:false,gapBy:'mpg',sort:{dr:['extra',-1],tr:['pct',1]}};
 const FU_WMIN={LH:1000,MH:700,SH:400}; // min miles in a week to count it in a 'systematic' streak
 const FU_PRE=3; // last days Samsara may still be finishing
 const FU_H={LH:'Long Haul',MH:'Mid Haul',SH:'Short Haul'},FU_HS={LH:'Long',MH:'Mid',SH:'Short'};
@@ -6706,6 +6718,11 @@ function fuLabel(g,bk){
   if(g==='quarter')return 'Q'+(Math.floor(+bk.a.slice(5,7)/3)+1)+' '+bk.a.slice(0,4);
   return bk.a.slice(0,4);
 }
+function fuRngTxt(a,b){const A=new Date(a+'T12:00:00Z'),B=new Date(b+'T12:00:00Z');const mon=x=>x.toLocaleDateString(fuLoc(),{month:'short',timeZone:'UTC'});
+  if(a===b)return fuLabel('day',{a});
+  const d=(A.getUTCMonth()===B.getUTCMonth()&&a.slice(0,4)===b.slice(0,4))?(fuUk()?`${A.getUTCDate()}–${B.getUTCDate()} ${mon(B)} ${b.slice(0,4)}`:`${mon(A)} ${A.getUTCDate()}–${B.getUTCDate()} ${b.slice(0,4)}`):`${fuMD(a)} – ${fuMD(b)} ${b.slice(0,4)}`;
+  if(fu.gran==='week'||fu.gran==='4w'){const c1=fuCW(a),c2=fuCW(fuAdd(b,-6));return `CW${c1}${c2!==c1?'–CW'+c2:''} · ${d}`;}
+  return d;}
 function fuShort(g,bk){
   if(g==='day')return fuMD(bk.a);
   if(g==='week')return 'CW'+fuCW(bk.a);
@@ -6715,20 +6732,25 @@ function fuShort(g,bk){
   return bk.a.slice(0,4);
 }
 function fuBuckets(g,a,b){const out=[];let d=a;let guard=0;while(d<=b&&guard++<2000){const bk=fuBucketOf(g,d);out.push(bk);d=fuAdd(bk.b,1);}return out;}
-function fuSubGran(){const g=fu.gran;if(g==='day')return null;if(g==='week')return 'day';if(g==='4w'||g==='month')return 'week';if(g==='quarter')return 'month';if(g==='year')return 'quarter';
+function fuSubGran(){const g=fu.gran;
+  if(fu.rng){const n=fuDays(fu.from,fu.to)+1;if(g==='day')return n===1?null:n<=31?'day':'week';if(g==='week'&&n<=7)return 'day';return n<=140?'week':'month';}
+  if(g==='day')return null;if(g==='week')return 'day';if(g==='4w'||g==='month')return 'week';if(g==='quarter')return 'month';if(g==='year')return 'quarter';
   const n=fuDays(fu.from,fu.to)+1;return n<=14?'day':n<=70?'week':'month';}
 function fuRange(){ // selected [a,b]; the previous period cut to the same number of elapsed days
   const today=FUEL.config.today;let a,b;
-  if(fu.gran==='custom'){a=fu.from;b=fu.to;}else if(fu.gran==='4w'){const bk=fu.key?{a:fu.key,b:fuAdd(fu.key,27)}:fuBucketOf('4w',today);a=bk.a;b=bk.b;}else{const bk=fuBucketOf(fu.gran,fu.key||today);a=bk.a;b=bk.b;}
+  if(fu.gran==='custom'||fu.rng){a=fu.from;b=fu.to;}else if(fu.gran==='4w'){const bk=fu.key?{a:fu.key,b:fuAdd(fu.key,27)}:fuBucketOf('4w',today);a=bk.a;b=bk.b;}else{const bk=fuBucketOf(fu.gran,fu.key||today);a=bk.a;b=bk.b;}
   const n=fuDays(a,b)+1;const end=b>today?today:b;const elapsed=fuDays(a,end)+1;
   let pa,pb;
-  if(fu.gran==='custom'||fu.gran==='4w'){pa=fuAdd(a,-n);pb=fuAdd(a,-1);}else{const p=fuBucketOf(fu.gran,fuAdd(a,-1));pa=p.a;pb=p.b;}
+  if(fu.gran==='custom'||fu.gran==='4w'||fu.rng){pa=fuAdd(a,-n);pb=fuAdd(a,-1);}else{const p=fuBucketOf(fu.gran,fuAdd(a,-1));pa=p.a;pb=p.b;}
   const partial=b>today;
   if(partial){const cut=fuAdd(pa,elapsed-1);if(cut<pb)pb=cut;}
   return {a,b,pa,pb,partial,elapsed,n};
 }
 function fuTrendBuckets(){
   if(fu.gran==='custom'){const sg=(fuDays(fu.from,fu.to)+1)<=31?'day':fuSubGran();return {g:sg,list:fuBuckets(sg,fu.from,fu.to),sel:null};}
+  if(fu.rng){const g=fu.gran==='day'?'day':'week';const inR=fuBuckets(g,fu.from,fu.to);const N=Math.max(g==='day'?14:13,inR.length+4);let list=inR.slice();
+    while(list.length<N){const p=fuBucketOf(g,fuAdd(list[0].a,-1));if(p.b<FD.first)break;list.unshift(p);}
+    return {g,list,sel:inR[0].key,selTo:inR[inR.length-1].key};}
   const N={day:14,week:13,'4w':8,month:12,quarter:8,year:6}[fu.gran];
   const R=fuRange();const sel={key:R.a,a:R.a,b:R.b};let list=[sel];
   while(list.length<N){const p=fu.gran==='4w'?{key:fuAdd(list[0].a,-28),a:fuAdd(list[0].a,-28),b:fuAdd(list[0].a,-1)}:fuBucketOf(fu.gran,fuAdd(list[0].a,-1));if(p.b<FD.first)break;list.unshift(p);}
@@ -6765,15 +6787,17 @@ function fuSystematic(rows,endDay){
 
 // ---- controls ----
 function fuSetView(v){fu.view=v;renderFuel();}
-function fuSetGran(g){if(g===fu.gran)return;fu.gran=g;fu.key='';fu.tsel=null;if(g==='custom'&&!fu.from){fu.to=FUEL.config.today;fu.from=fuAdd(fu.to,-29);}renderFuel();}
+function fuSetGran(g){if(g===fu.gran)return;fu.gran=g;fu.key='';fu.rng=false;fu.tsel=null;if(g==='custom'&&!fu.from){fu.to=FUEL.config.today;fu.from=fuAdd(fu.to,-29);}renderFuel();}
 function fuPeriodList(){ // newest first
   const today=FUEL.config.today;
   if(fu.gran==='4w'){const out=[];let a=fuAdd(today,-fuDow(today));const stop=fuAdd(FD.first,-fuDow(FD.first)-21);while(a>=stop&&out.length<120){out.push({key:a,a,b:fuAdd(a,27)});a=fuAdd(a,-7);}return out;}
   return fuBuckets(fu.gran,fuBucketOf(fu.gran,FD.first).a,today).reverse();
 }
 function fuStep(dir){
-  if(fu.gran==='custom'){const n=fuDays(fu.from,fu.to)+1;const f=fuAdd(fu.from,dir*n),t=fuAdd(fu.to,dir*n);if(t>FUEL.config.today||f<(FUEL.config.historyFrom||FD.first))return;fu.from=f;fu.to=t;renderFuel();return;}
+  if(fu.gran==='custom'||fu.rng){const n=fuDays(fu.from,fu.to)+1;const f=fuAdd(fu.from,dir*n),t=fuAdd(fu.to,dir*n);if(fuEndBad(t)||f<(FUEL.config.historyFrom||FD.first))return;fu.from=f;fu.to=t;renderFuel();return;}
   const L=fuPeriodList();const i=L.findIndex(b=>b.key===fu.key);const j=i-dir;if(j<0||j>=L.length)return;fu.key=L[j].key;renderFuel();}
+const fuWk=()=>fu.gran==='week'||fu.gran==='4w';
+const fuEndBad=t=>fuWk()?fuAdd(t,-6)>FUEL.config.today:t>FUEL.config.today;
 function fuSetHaul(h){fu.haul=h;fu.tsel=null;renderFuel();}
 function fuSetDates(){let a=document.getElementById('fu-from').value,b=document.getElementById('fu-to').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];fu.from=a;fu.to=b;renderFuel();}
 function fuSetStatus(s){fu.status=s;renderFuel();}
@@ -6786,10 +6810,11 @@ function fuControls(){
   const cal=fuCalMode();const sel=document.getElementById('fu-per');const selBox=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('custom-dropdown')?sel.nextElementSibling:sel;
   document.getElementById('fu-pick').style.display=cal?'':'none';selBox.style.display=cal?'none':'';
   const arr=document.querySelectorAll('#fu-per-box .fu-arr');
-  if(fu.gran==='custom'){
+  if(fu.gran==='custom'||fu.rng){
     if(!fu.from){fu.to=FUEL.config.today;fu.from=fuAdd(fu.to,-29);}
-    document.getElementById('fu-pick-txt').textContent=`${fuMD(fu.from)} – ${fuMD(fu.to)} ${fu.to.slice(0,4)}`;
-    const n=fuDays(fu.from,fu.to)+1;arr[0].disabled=fuAdd(fu.from,-n)<(FUEL.config.historyFrom||FD.first);arr[1].disabled=fuAdd(fu.to,n)>FUEL.config.today;
+    document.getElementById('fu-pick-txt').textContent=fuRngTxt(fu.from,fu.to);
+    const n=fuDays(fu.from,fu.to)+1;arr[0].disabled=fuAdd(fu.from,-n)<(FUEL.config.historyFrom||FD.first);arr[1].disabled=fuEndBad(fuAdd(fu.to,n));
+    if(document.getElementById('fu-cal').classList.contains('on'))fuCalRender();
     return;}
   const list=fuPeriodList();
   if(!fu.key||!list.some(b=>b.key===fu.key)){fu.key=fu.gran==='4w'?fuAdd(FUEL.config.today,-fuDow(FUEL.config.today)-21):(list[0]?list[0].key:'');if(!list.some(b=>b.key===fu.key))fu.key=list[0]?list[0].key:'';}
@@ -6810,42 +6835,41 @@ document.addEventListener('click',()=>fuCalClose());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fuCalClose();});
 function fuMonthAdd(ym,n){const [y,m]=ym.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7);}
 function fuCalRange(day){ // range highlighted when hovering / clicking this day
-  const g=fu.gran;const ws=fuAdd(day,-fuDow(day));
-  if(g==='day')return [day,day];if(g==='week')return [ws,fuAdd(ws,6)];if(g==='4w')return [ws,fuAdd(ws,27)];
+  const ws=fuAdd(day,-fuDow(day));
+  if(fuWk()){if(!fuCal.pick)return [ws,fuAdd(ws,6)];const p=fuCal.pick;return p<=ws?[p,fuAdd(ws,6)]:[ws,fuAdd(p,6)];}
   if(fuCal.pick){return fuCal.pick<day?[fuCal.pick,day]:[day,fuCal.pick];}return [day,day];
 }
 function fuCalRender(){
   const c=document.getElementById('fu-cal');const today=FUEL.config.today;const first=FUEL.config.historyFrom||FD.first;
   const R=fuRange();const right=fuCal.m||today.slice(0,7);const left=fuMonthAdd(right,-1);
   const wd=[...Array(7)].map((_,i)=>new Date(Date.UTC(2026,10,1+i)).toLocaleDateString(fuLoc(),{weekday:'short',timeZone:'UTC'}).slice(0,2));
-  const month=ym=>{const [y,m]=ym.split('-').map(Number);const d1=`${ym}-01`;let ws=fuAdd(d1,-fuDow(d1));const last=new Date(Date.UTC(y,m,0)).toISOString().slice(0,10);
-    let rows='';while(ws<=last){let cells='';for(let i=0;i<7;i++){const d=fuAdd(ws,i);const out=d.slice(0,7)!==ym;const na=d>today&&fu.gran!=='4w'&&fu.gran!=='week'||d<first;
-        const cls=[out?'o':'',na?'na':'',d===today?'today':'',d>=R.a&&d<=R.b?'sel':''].filter(Boolean).join(' ');
+  const month=ym=>{const d1=`${ym}-01`;let ws=fuAdd(d1,-fuDow(d1));if(fuAdd(ws,4).slice(0,7)!==ym)ws=fuAdd(ws,7);
+    let rows='';while(fuAdd(ws,4).slice(0,7)===ym){let cells='';for(let i=0;i<7;i++){const d=fuAdd(ws,i);const out=d.slice(0,7)!==ym;const na=(fuWk()?fuAdd(d,-fuDow(d))>today:d>today)||d<first;const pk=fuCal.pick&&(fuWk()?(d>=fuCal.pick&&d<=fuAdd(fuCal.pick,6)):d===fuCal.pick);
+        const cls=[out?'o':'',na?'na':'',d===today?'today':'',!fuCal.pick&&d>=R.a&&d<=R.b?'sel':'',pk?'sel':''].filter(Boolean).join(' ');
         cells+=`<td class="${cls}" data-d="${d}">${+d.slice(8)}</td>`;}
-      const wsel=ws>=R.a&&ws<=R.b&&fu.gran!=='day'&&fu.gran!=='custom';
+      const wsel=fuWk()&&(fuCal.pick?ws===fuCal.pick:ws>=R.a&&ws<=R.b);
       rows+=`<tr><td class="cw ${wsel?'sel':''}" data-d="${ws}">CW${fuCW(ws)}</td>${cells}</tr>`;ws=fuAdd(ws,7);}
     return `<div class="m"><div class="mt">${new Date(d1+'T12:00:00Z').toLocaleDateString(fuLoc(),{month:'long',year:'numeric',timeZone:'UTC'})}</div><table><thead><tr><th class="cw">CW</th>${wd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;};
-  const hint={day:ft('Click a day','Клікніть день'),week:ft('Click a week','Клікніть тиждень'),'4w':ft('Click the first week — 4 weeks are taken from it','Клікніть перший тиждень — від нього береться 4 тижні'),custom:fuCal.pick?ft('Now click the last day','Тепер клікніть останній день'):ft('Click the first day, then the last','Клікніть перший день, потім останній')}[fu.gran];
+  const hint=fuWk()?(fuCal.pick?ft('Now click the last week (same week again = one week)','Тепер клікніть останній тиждень (той самий ще раз = один тиждень)'):ft('Click the first week, then the last','Клікніть перший тиждень, потім останній')):(fuCal.pick?ft('Now click the last day (same day again = one day)','Тепер клікніть останній день (той самий ще раз = один день)'):ft('Click the first day, then the last','Клікніть перший день, потім останній'));
   c.innerHTML=`<div class="hd"><button onclick="fuCal.m=fuMonthAdd(fuCal.m||'${right}',-1);fuCalRender()" ${left<=first.slice(0,7)?'disabled':''}>‹</button><span class="hint">${hint}</span><button onclick="fuCal.m=fuMonthAdd(fuCal.m||'${right}',1);fuCalRender()" ${right>=today.slice(0,7)?'disabled':''}>›</button></div>
     <div class="ms">${month(left)}${month(right)}</div>
     <div class="foot"><span>${ft('Selected','Вибрано')}: <b style="color:#fff">${fuMD(R.a)} – ${fuMD(R.b)} ${R.b.slice(0,4)}</b></span><button onclick="fuCalToday()">${ft('Current','Поточний')}</button></div>`;
   c.querySelectorAll('td[data-d]').forEach(td=>{
-    td.onmouseenter=()=>{if(td.classList.contains('na'))return;const [a,b]=fuCalRange(td.dataset.d);c.querySelectorAll('td[data-d]').forEach(x=>{const d=x.dataset.d;x.classList.toggle('hov',x.classList.contains('cw')?(fu.gran!=='day'&&fu.gran!=='custom'&&d>=a&&d<=b):(d>=a&&d<=b));});};
+    td.onmouseenter=()=>{if(td.classList.contains('na'))return;const [a,b]=fuCalRange(td.dataset.d);c.querySelectorAll('td[data-d]').forEach(x=>{const d=x.dataset.d;x.classList.toggle('hov',x.classList.contains('cw')?(fuWk()&&d>=a&&d<=b):(d>=a&&d<=b));});};
     td.onclick=()=>fuCalPick(td);});
   c.onmouseleave=()=>c.querySelectorAll('td.hov').forEach(x=>x.classList.remove('hov'));
 }
 function fuCalPick(td){
   if(td.classList.contains('na'))return;const d=td.dataset.d;const today=FUEL.config.today;
-  if(fu.gran==='custom'){
-    if(td.classList.contains('cw'))return;
-    if(!fuCal.pick){fuCal.pick=d;fuCalRender();return;}
-    let a=fuCal.pick,b=d;if(a>b)[a,b]=[b,a];if(b>today)b=today;fu.from=a;fu.to=b;fuCal.pick='';fuCalClose();renderFuel();return;}
-  const ws=fuAdd(d,-fuDow(d));
-  if(fu.gran==='day'){if(td.classList.contains('cw'))return;fu.key=d;}
-  else{if(ws>today)return;fu.key=ws;}
+  const wk=fuWk();if(!wk&&td.classList.contains('cw'))return;
+  const v=wk?fuAdd(d,-fuDow(d)):d;
+  if(!fuCal.pick){fuCal.pick=v;fuCalRender();return;}
+  let a=fuCal.pick,b=v;if(a>b)[a,b]=[b,a];if(wk)b=fuAdd(b,6);else if(b>today)b=today;
+  fuCal.pick='';fu.from=a;fu.to=b;
+  if(fu.gran!=='custom'){fu.rng=true;fu.key='';}
   fuCalClose();renderFuel();
 }
-function fuCalToday(){const t=FUEL.config.today;if(fu.gran==='custom'){fu.to=t;fu.from=fuAdd(t,-29);}else if(fu.gran==='4w')fu.key=fuAdd(t,-fuDow(t)-21);else if(fu.gran==='week')fu.key=fuAdd(t,-fuDow(t));else fu.key=t;fuCalClose();renderFuel();}
+function fuCalToday(){const t=FUEL.config.today;fu.rng=false;fuCal.pick='';if(fu.gran==='custom'){fu.to=t;fu.from=fuAdd(t,-29);}else if(fu.gran==='4w')fu.key=fuAdd(t,-fuDow(t)-21);else if(fu.gran==='week')fu.key=fuAdd(t,-fuDow(t));else fu.key=t;fuCalClose();renderFuel();}
 function fuMsg(html,cls){const m=document.getElementById('fu-msg');if(!html){m.style.display='none';return;}m.className='fu-msg '+(cls||'info');m.innerHTML=html;m.style.display='block';}
 function fuTexts(){document.querySelectorAll('#tab-fuel [data-ft]').forEach(el=>{const [en,uk]=el.dataset.ft.split('|');el.textContent=ft(en,uk);});
   const q=document.getElementById('fu-q');if(q)q.placeholder=ft('Find driver or truck…','Пошук водія або трака…');
@@ -6873,7 +6897,7 @@ function renderFuel(){
    if(R.partial)parts.push(`${ft('compared with the same','порівняння з тими самими')} ${R.elapsed} ${ft('days before','днями раніше')}`);
    if(!fin)parts.push(`<span class="fu-st-pre">${ft('last 72 h — preliminary (Samsara is still finishing them)','останні 72 год — попередні дані (Samsara ще дораховує)')}</span>`);
    if(R.a<(c.loadedFrom||FD.first))parts.push(`<span style="color:#e3ae72">${ft('history for part of this period is still loading','історія за частину періоду ще завантажується')}</span>`);
-   if(fu.gran==='4w')parts.push(`<span style="color:#8a9dba">${ft('this 4-week window is treated as the bonus period','це 4-тижневе вікно вважається бонусним періодом')}</span>`);
+   if(fu.gran==='4w')parts.push(`<span style="color:#8a9dba">${ft('the selected window is the bonus period','вибране вікно — бонусний період')}</span>`);
    document.getElementById('fu-range').innerHTML=parts.join(' · ');}
   document.getElementById('fu-park').style.display=fu.view==='park'?'':'none';
   document.getElementById('fu-drivers').style.display=fu.view==='drivers'?'':'none';
@@ -6891,7 +6915,7 @@ const FU_TT={backgroundColor:'rgba(11,17,33,0.96)',borderColor:'rgba(255,255,255
 const fuAx={ticks:{color:'#8a9dba',font:{size:10}},grid:{display:false}};
 const fuAy={ticks:{color:'#8a9dba',font:{size:10}},grid:{color:'rgba(255,255,255,0.06)'}};
 const fuBand={id:'fuBand',beforeDatasetsDraw(c,a,o){if(!o||o.idx==null||o.idx<0)return;const x=c.scales.x,ar=c.chartArea,ctx=c.ctx;const step=c.data.labels.length>1?Math.abs(x.getPixelForValue(1)-x.getPixelForValue(0)):ar.right-ar.left;
-  const cx=x.getPixelForValue(o.idx);ctx.save();ctx.fillStyle='rgba(120,195,165,0.08)';ctx.fillRect(Math.max(cx-step/2,ar.left),ar.top,Math.min(step,ar.right-ar.left),ar.bottom-ar.top);ctx.restore();}};
+  const i2=o.to!=null&&o.to>=o.idx?o.to:o.idx;const x1=Math.max(x.getPixelForValue(o.idx)-step/2,ar.left),x2=Math.min(x.getPixelForValue(i2)+step/2,ar.right);ctx.save();ctx.fillStyle='rgba(120,195,165,0.08)';ctx.fillRect(x1,ar.top,x2-x1,ar.bottom-ar.top);ctx.restore();}};
 const fuOver=a=>a.reduce((s,d)=>s+(d.extra>0?d.extra:0),0),fuSave=a=>a.reduce((s,d)=>s+(d.extra<0?-d.extra:0),0);
 
 // ---------- FLEET ----------
@@ -6899,7 +6923,7 @@ function fuKpis(all,prev,R){
   const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
   const mi=sum(all,d=>d.mi),gal=sum(all,d=>d.gal),al=sum(all,d=>d.allowed),pmi=sum(prev,d=>d.mi),pgal=sum(prev,d=>d.gal);
   const mpg=gal?mi/gal:null,pmpg=pgal?pmi/pgal:null,norm=al?mi/al:null;
-  const vs=R.partial?ft('vs same days before','до тих самих днів раніше'):ft('vs previous','до попереднього');
+  const vs=ft('vs prev.','до попер.');
   const dl=(v,p,d,suf='',inv=false)=>{if(v==null||p==null)return '';const x=v-p;const good=inv?x<0:x>0;const c=Math.abs(x)<Math.pow(10,-d)/2?'#8a9dba':good?FU_C.ok:FU_C.no;return `<span style="color:${c};font-weight:600">${x>0?'▲':x<0?'▼':'●'} ${fuNum(Math.abs(x),d)}${suf}</span> <span style="color:#6a7d9a">${vs}</span>`;};
   const over=fuOver(all),save=fuSave(all),pover=fuOver(prev);
   document.getElementById('fu-k-gal').innerHTML=`<span style="color:${over>0?FU_C.no:FU_C.ok}">${fuNum(over,0)}</span> <span style="font-size:13px;color:#8a9dba;font-weight:500">gal</span>`;
@@ -6916,7 +6940,10 @@ function fuKpis(all,prev,R){
   document.getElementById('fu-k-idle').textContent=idle==null?'—':fuNum(idle,1)+'%';
   document.getElementById('fu-k-idle-sub').innerHTML=`${fuNum(ih,0)} ${ft('h of','год з')} ${fuNum(eh,0)} · ${dl(idle,pidle,1,' pp',true)}`;
   const trucks=FD.trucks.filter(t=>{const g=fuAgg(t.r,R.a,R.b);return g&&fuHOk(g.haul);}).length;
-  document.getElementById('fu-strip').innerHTML=`<span>${ft('Miles','Милі')} <b>${fuNum(mi,0)}</b></span><span>${ft('Gallons','Галони')} <b>${fuNum(gal,0)}</b></span><span>${ft('Active trucks','Активних траків')} <b>${trucks}</b></span><span>${ft('Active drivers','Активних водіїв')} <b>${all.length}</b></span>`;
+  document.getElementById('fu-k-mi').textContent=fuNum(mi,0);
+  document.getElementById('fu-k-mi-sub').innerHTML=`${ft('gallons','галонів')} <b style="color:#dbe4f4">${fuNum(gal,0)}</b>`;
+  document.getElementById('fu-k-act').innerHTML=`${trucks} <span style="font-size:13px;color:#8a9dba;font-weight:500">/</span> ${all.length}`;
+  document.getElementById('fu-k-act-sub').textContent=ft('trucks / drivers with miles','траки / водії з пробігом');
 }
 function fuTrend(){
   const TB=fuTrendBuckets();const hs=fu.haul==='all'?['LH','MH','SH']:[fu.haul];
@@ -6926,7 +6953,7 @@ function fuTrend(){
   box.style.gridTemplateColumns=`repeat(${hs.length},minmax(0,1fr))`;
   const c=FUEL.config;const nTxt=h=>h==='LH'?`${c.norms.LH.summer} / ${ft('winter','зима')} ${c.norms.LH.winter}`:String(c.norms[h]);
   box.innerHTML=hs.map(h=>`<div><div class="t">${FU_H[h]} <span>· ${ft('norm','норма')} ${nTxt(h)}</span></div><div class="fu-ch" style="height:${hs.length===1?280:220}px"><canvas id="fu-c-t-${h}"></canvas></div></div>`).join('');
-  const idx=TB.sel?TB.list.findIndex(b=>b.key===TB.sel):-1;
+  const idx=TB.sel?TB.list.findIndex(b=>b.key===TB.sel):-1;const idxTo=TB.selTo?TB.list.findIndex(b=>b.key===TB.selTo):idx;
   hs.forEach(h=>{
     const pts=TB.list.map(bk=>{let m=0,g=0,al=0;for(const d of FD.drivers)for(const x of d.r){if(x.h!==h||x.d<bk.a||x.d>bk.b||!(x.gal>0))continue;m+=x.mi;g+=x.gal;al+=x.mi/fuNorm(h,x.d);}
       const mpg=g?m/g:null,norm=al?m/al:fuNorm(h,bk.b>c.today?c.today:bk.b);return {mpg,norm,st:mpg==null?null:fuStatus(mpg,norm)};});
@@ -6939,7 +6966,7 @@ function fuTrend(){
       {type:'line',label:ft('norm','норма'),data:pts.map(p=>p.norm==null?null:+p.norm.toFixed(2)),borderColor:'#e3ae72',borderDash:[5,4],borderWidth:1.4,pointRadius:0,stepped:'middle',order:0},
       {label:'MPG',data:pts.map(p=>p.mpg==null?null:+p.mpg.toFixed(2)),backgroundColor:pts.map(p=>p.st?FU_C[p.st]+'d0':'transparent'),borderRadius:3,maxBarThickness:30,order:1}]},
       options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},layout:{padding:{top:14}},interaction:{mode:'index',intersect:false},
-        plugins:{legend:{display:false},lineGlow:false,fuBand:{idx},tooltip:{...FU_TT,callbacks:{title:i=>fuLabel(TB.g,TB.list[i[0].dataIndex]),label:x=>{const p=pts[x.dataIndex];if(x.datasetIndex===0)return ` ${ft('norm','норма')} ${p.norm!=null?p.norm.toFixed(2):'—'}`;return p.mpg==null?` ${ft('no data','немає даних')}`:` MPG ${p.mpg.toFixed(2)} · ${fuStLbl(p.st)}`;}}}},
+        plugins:{legend:{display:false},lineGlow:false,fuBand:{idx,to:idxTo},tooltip:{...FU_TT,callbacks:{title:i=>fuLabel(TB.g,TB.list[i[0].dataIndex]),label:x=>{const p=pts[x.dataIndex];if(x.datasetIndex===0)return ` ${ft('norm','норма')} ${p.norm!=null?p.norm.toFixed(2):'—'}`;return p.mpg==null?` ${ft('no data','немає даних')}`:` MPG ${p.mpg.toFixed(2)} · ${fuStLbl(p.st)}`;}}}},
         scales:{x:{...fuAx,ticks:{...fuAx.ticks,maxRotation:0,autoSkip:true,maxTicksLimit:hs.length===1?14:7}},y:{...fuAy,min:lo,max:hi,ticks:{...fuAy.ticks,maxTicksLimit:6}}}}});
   });
 }
@@ -6959,14 +6986,14 @@ function fuMirror(){
       if(nr[i]&&y1&&Math.abs(y1.base-y1.y)>12){ctx.fillStyle='#2a2208';ctx.textBaseline='middle';ctx.fillText(fmt(nr[i],i),b.x,(y1.y+y1.base)/2);}
       const t=nr[i]+no[i];if(t){const bottom=no[i]?y2.y:y1.y;ctx.fillStyle='#f6c3bd';ctx.textBaseline='top';ctx.fillText(fmt(t,i),b.x,bottom+3);}});
     ctx.restore();}};
-  const idx=TB.sel?TB.list.findIndex(b=>b.key===TB.sel):-1;
+  const idx=TB.sel?TB.list.findIndex(b=>b.key===TB.sel):-1;const idxTo=TB.selTo?TB.list.findIndex(b=>b.key===TB.selTo):idx;
   const lim=P?100:Math.max(1,...ok,...nr.map((x,i)=>x+no[i]));
   fuMk('fu-c-mirror',{type:'bar',plugins:[fuBand,lbl],data:{labels:TB.list.map(b=>fuShort(TB.g,b)),datasets:[
     {label:bonus?ft('Get bonus','Отримують бонус'):ft('On target','В цілі'),data:okV,backgroundColor:FU_C.ok+'d0',stack:'s',borderRadius:4,maxBarThickness:38},
     {label:ft('Almost','Майже'),data:nrV,backgroundColor:FU_C.near+'d0',stack:'s',maxBarThickness:38},
     {label:bonus?ft('No bonus','Без бонусу'):ft('Not on target','Не в цілі'),data:noV,backgroundColor:FU_C.no+'c8',stack:'s',borderRadius:4,maxBarThickness:38}]},
     options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},layout:{padding:{top:14,bottom:4}},interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},fuBand:{idx},tooltip:{...FU_TT,callbacks:{title:i=>fuLabel(TB.g,TB.list[i[0].dataIndex]),label:c=>{const i=c.dataIndex;const raw=[ok,nr,no][c.datasetIndex][i];return ` ${c.dataset.label}: ${raw}${tot[i]?` (${Math.round(raw/tot[i]*100)}%)`:''}`;}}}},
+      plugins:{legend:{display:false},fuBand:{idx,to:idxTo},tooltip:{...FU_TT,callbacks:{title:i=>fuLabel(TB.g,TB.list[i[0].dataIndex]),label:c=>{const i=c.dataIndex;const raw=[ok,nr,no][c.datasetIndex][i];return ` ${c.dataset.label}: ${raw}${tot[i]?` (${Math.round(raw/tot[i]*100)}%)`:''}`;}}}},
       scales:{x:{...fuAx,stacked:true,ticks:{...fuAx.ticks,maxRotation:0,autoSkip:true,maxTicksLimit:14}},y:{...fuAy,stacked:true,min:-Math.ceil(lim*1.2),max:Math.ceil(lim*1.2),ticks:{...fuAy.ticks,precision:0,callback:v=>Math.abs(v)+(P?'%':'')}}}}});
   document.getElementById('fu-l-mirror').innerHTML=['ok','near','no'].map(s=>`<span class="leg-item"><span class="leg-box" style="background:${FU_C[s]}"></span>${s==='ok'&&bonus?ft('Get bonus','Отримують бонус'):s==='no'&&bonus?ft('No bonus','Без бонусу'):fuStLbl(s)}</span>`).join('');
 }
@@ -7183,6 +7210,30 @@ async function fuRefresh(){
   finally{b.disabled=false;b.classList.remove('spin');}
 }
 (function(){const o=window.setLang;if(typeof o==='function'){window.setLang=function(l){o(l);try{if(currentTab==='fuel')renderFuel();else fuTexts();}catch(e){}};}})();
+
+// ---------- Excel: drivers who get the bonus in the selected period ----------
+function fuLoadXlsx(){if(window.XLSX)return Promise.resolve();return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok();sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc);});}
+async function fuExport(){
+  const btn=document.getElementById('fu-xls');if(!FD)return;
+  const R=fuRange();const today=FUEL.config.today;const to=R.b>today?today:R.b;
+  const rows=FD.drivers.map(d=>{const g=fuAgg(d.r,R.a,R.b);return g?{...g,name:d.name}:null;}).filter(d=>d&&fuHOk(d.haul)&&d.st==='ok').sort((a,b)=>a.name.localeCompare(b.name));
+  if(!rows.length){alertFu(ft('No drivers on target in this period.','У цьому періоді немає водіїв у цілі.'));return;}
+  btn.disabled=true;
+  try{await fuLoadXlsx();}catch(e){btn.disabled=false;alertFu(ft('Could not load the Excel library. Check the internet connection.','Не вдалося завантажити бібліотеку Excel. Перевірте інтернет.'));return;}
+  const H=[ft('Driver','Водій'),ft('Haul type','Тип рейсу'),ft('Truck','Трак'),ft('Period from','Період з'),ft('Period to','Період по'),ft('Miles','Милі'),ft('Gallons','Галони'),'MPG',ft('Norm','Норма'),ft('Gallons saved','Зекономлено галонів'),ft('Status','Статус')];
+  const dt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,12));};
+  const r2=(v,n)=>Math.round(v*Math.pow(10,n))/Math.pow(10,n);
+  const aoa=[H,...rows.map(d=>[d.name,FU_H[d.haul]||d.haul,d.truck||'',dt(R.a),dt(to),r2(d.mi,0),r2(d.gal,1),r2(d.mpg,2),r2(d.norm,2),r2(-d.extra,1),fuStLbl('ok')])];
+  const ws=XLSX.utils.aoa_to_sheet(aoa,{cellDates:true});
+  const fmt={3:'yyyy-mm-dd',4:'yyyy-mm-dd',5:'#,##0',6:'#,##0.0',7:'0.00',8:'0.00',9:'#,##0.0'};
+  for(let r=1;r<aoa.length;r++)for(const c in fmt){const a=XLSX.utils.encode_cell({r,c:+c});if(ws[a])ws[a].z=fmt[c];}
+  ws['!cols']=[28,12,12,12,12,10,10,8,8,14,12].map(w=>({wch:w}));
+  ws['!autofilter']={ref:ws['!ref']};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,ft('Bonus','Бонус'));
+  XLSX.writeFile(wb,`fuel_bonus_${R.a}_${to}${fu.haul!=='all'?'_'+FU_HS[fu.haul]:''}.xlsx`);
+  btn.disabled=false;
+}
+function alertFu(t){fuMsg(t,'info');setTimeout(()=>fuMsg(''),5000);}
 
 </script>
 </body>
