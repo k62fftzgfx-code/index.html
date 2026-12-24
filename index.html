@@ -1501,6 +1501,8 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
       <div class="fu-nav" id="fu-per-box"><button class="fu-arr" onclick="fuStep(-1)">‹</button><button class="fu-pick" id="fu-pick" onclick="fuCalToggle(event)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="fu-pick-txt"></span></button><select id="fu-per" class="simple-select fu-per" onchange="fu.key=this.value;renderFuel()"></select><button class="fu-arr" onclick="fuStep(1)">›</button><div class="fu-cal" id="fu-cal" onclick="event.stopPropagation()"></div></div>
       <div class="fu-seg" id="fu-haul">
         <button data-h="all" class="on" onclick="fuSetHaul('all')" data-ft="All|Усі"></button>
+        <button data-h="W" onclick="fuSetHaul('W')">West</button>
+        <button data-h="E" onclick="fuSetHaul('E')">East</button>
         <button data-h="LH" onclick="fuSetHaul('LH')">Long</button>
         <button data-h="MH" onclick="fuSetHaul('MH')">Mid</button>
         <button data-h="SH" onclick="fuSetHaul('SH')">Short</button>
@@ -6657,7 +6659,7 @@ let FUEL=null, FD=null, fuCharts={};
 const fu={view:'park',gran:'4w',key:'',from:'',to:'',rng:false,haul:'all',status:'all',q:'',allGap:false,allTrucks:false,tsel:null,mirPct:false,parBy:'d',trDim:'make',trPct:false,gapBy:'mpg',sort:{dr:['extra',-1],tr:['pct',1]}};
 const FU_WMIN={LH:1000,MH:700,SH:400}; // min miles in a week to count it in a 'systematic' streak
 const FU_PRE=3; // last days Samsara may still be finishing
-const FU_H={LH:'Long Haul',MH:'Mid Haul',SH:'Short Haul'},FU_HS={LH:'Long',MH:'Mid',SH:'Short'};
+const FU_H={LH:'Long Haul · West',MH:'Mid Haul · East',SH:'Short Haul · West'},FU_HS={LH:'Long',MH:'Mid',SH:'Short'};
 const FU_HC={LH:'#7fc8d8',MH:'#a99bd6',SH:'#e3ae72'};
 const FU_C={ok:'#78c3a5',near:'#e3c26a',no:'#e08a82'};
 const fuUk=()=>(typeof window.getLang==='function'&&window.getLang()==='uk');
@@ -6693,7 +6695,8 @@ function fuAgg(rows,a,b){
   const mpg=mi/gal,norm=mi/allowed;
   return {mi,gal,idle,eng,allowed,n,haul:top(hm),truck:top(tm),trucks:tm,mpg,norm,diff:mpg-norm,extra:gal-allowed,idlePct:eng>0?idle/eng:null,st:fuStatus(mpg,norm)};
 }
-const fuHOk=h=>fu.haul==='all'||h===fu.haul;
+const FU_REG={W:['LH','SH'],E:['MH']};
+const fuHOk=h=>fu.haul==='all'||h===fu.haul||(FU_REG[fu.haul]||[]).includes(h);
 
 // ---- buckets (periods) ----
 function fuBucketOf(g,day){
@@ -6943,10 +6946,18 @@ function fuKpis(all,prev,R){
   document.getElementById('fu-k-mi').textContent=fuNum(mi,0);
   document.getElementById('fu-k-mi-sub').innerHTML=`${ft('gallons','галонів')} <b style="color:#dbe4f4">${fuNum(gal,0)}</b>`;
   document.getElementById('fu-k-act').innerHTML=`${trucks} <span style="font-size:13px;color:#8a9dba;font-weight:500">/</span> ${all.length}`;
-  document.getElementById('fu-k-act-sub').textContent=ft('trucks / drivers with miles','траки / водії з пробігом');
+  {// miles of bonus trucks that no driver was logged in for
+    const vm={},dm={};let V=0,D=0;
+    for(const t of FD.trucks)for(const x of t.r){if(x.d<R.a||x.d>R.b||!fuHOk(x.h))continue;V+=x.mi;vm[t.name]=(vm[t.name]||0)+x.mi;}
+    for(const d of FD.drivers)for(const x of d.r){if(x.d<R.a||x.d>R.b||!fuHOk(x.h))continue;D+=x.mi;if(x.t)dm[x.t]=(dm[x.t]||0)+x.mi;}
+    const un=Math.max(0,V-D),pct=V?un/V*100:0;
+    const top=Object.keys(vm).map(t=>[t,vm[t]-(dm[t]||0)]).filter(x=>x[1]>=50).sort((p,q)=>q[1]-p[1]).slice(0,8);
+    const tip=`<b>${ft('Miles without a driver','Пробіг без водія')}</b><br>${ft('Bonus trucks drove','Бонусні траки проїхали')} ${fuNum(V,0)} mi, ${ft('drivers have','на водіях')} ${fuNum(D,0)} mi.<br>${ft('The rest: nobody logged in to Samsara, or the driver has no “Active driver” tag.','Решта: ніхто не залогінився в Samsara або водій без тегу «Active driver».')}${top.length?'<br><br>'+ft('Trucks with most miles without a driver','Траки з найбільшим пробігом без водія')+':<br>'+top.map(x=>`${fuEsc(x[0])} — ${fuNum(x[1],0)} mi`).join('<br>'):''}`;
+    const col=pct>=5?FU_C.no:pct>=2?FU_C.near:'#8a9dba';
+    document.getElementById('fu-k-act-sub').innerHTML=`<span data-tip="${tip.replace(/"/g,'&quot;')}" style="cursor:help;border-bottom:1px dotted #5a6b85">${ft('without driver','без водія')} <b style="color:${col}">${fuNum(pct,1)}%</b> · ${fuNum(un,0)} mi</span>`;}
 }
 function fuTrend(){
-  const TB=fuTrendBuckets();const hs=fu.haul==='all'?['LH','MH','SH']:[fu.haul];
+  const TB=fuTrendBuckets();const hs=fu.haul==='all'?['LH','MH','SH']:(FU_REG[fu.haul]||[fu.haul]);
   document.getElementById('fu-t-trend').textContent=ft('Fleet MPG vs norm','MPG парку проти норми')+' · '+ft(FU_GL[TB.g][0],FU_GL[TB.g][1]).toLowerCase();
   const box=document.getElementById('fu-trend-box');
   Object.keys(fuCharts).filter(k=>k.startsWith('fu-c-t-')).forEach(k=>fuMk(k,null));
@@ -7230,7 +7241,7 @@ async function fuExport(){
   ws['!cols']=[28,12,12,12,12,10,10,8,8,14,12].map(w=>({wch:w}));
   ws['!autofilter']={ref:ws['!ref']};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,ft('Bonus','Бонус'));
-  XLSX.writeFile(wb,`fuel_bonus_${R.a}_${to}${fu.haul!=='all'?'_'+FU_HS[fu.haul]:''}.xlsx`);
+  XLSX.writeFile(wb,`fuel_bonus_${R.a}_${to}${fu.haul!=='all'?'_'+(FU_HS[fu.haul]||{W:'West',E:'East'}[fu.haul]):''}.xlsx`);
   btn.disabled=false;
 }
 function alertFu(t){fuMsg(t,'info');setTimeout(()=>fuMsg(''),5000);}
