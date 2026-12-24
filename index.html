@@ -406,7 +406,7 @@ body.auth-locked{overflow:hidden}
 #auth-chip button{width:24px;height:22px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:#8a9dba;cursor:pointer;transition:background .2s,color .2s}
 #auth-chip button:hover{background:rgba(224,138,130,.15);color:#e08a82}
 /* ---- Fuel bonus tab ---- */
-.fu-bar{background:var(--g-panel);border:1px solid var(--g-line);border-radius:var(--g-r);padding:14px 18px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.fu-bar{background:var(--g-panel);border:1px solid var(--g-line);border-radius:var(--g-r);padding:10px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
 .fu-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
 .fu-ctrl{display:flex;flex-direction:column;gap:6px}
 .fu-cl{font-size:10.5px;color:var(--g-mute);letter-spacing:.6px;text-transform:uppercase}
@@ -571,6 +571,15 @@ body.auth-locked{overflow:hidden}
 .fu-xls{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:10px;border:1px solid rgba(120,195,165,.4);background:rgba(120,195,165,.1);color:#c8f0de;font:500 12.5px -apple-system,sans-serif;cursor:pointer;white-space:nowrap}
 .fu-xls:hover{background:rgba(120,195,165,.2)}
 .fu-xls:disabled{opacity:.55;cursor:wait}
+
+.fu-one{align-items:center;gap:10px}
+.fu-one .fu-views{height:34px}.fu-one .fu-views button{min-width:72px;font-size:12.5px}
+.fu-one .custom-dropdown{min-width:0}
+.fu-upd{gap:8px}
+#fu-upd-txt{font-size:11px;color:#8a9dba;white-space:nowrap}
+.fu-range{font-size:11px;padding-left:2px}
+.fu-info{display:inline-block;margin-left:4px;color:#8fd3b6;cursor:help;font-size:12px}
+.fu-cal td.o.hov,.fu-cal td.o.sel{color:#b6c4da}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="glass-theme">
@@ -1484,28 +1493,22 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
 <!-- ===================== FUEL BONUS TAB ===================== -->
 <div class="tab-content" id="tab-fuel">
   <div class="fu-bar">
-    <div class="fu-row">
+    <div class="fu-row fu-one">
       <div class="fu-seg fu-views" id="fu-views">
         <button data-v="park" class="on" onclick="fuSetView('park')" data-ft="Fleet|Парк"></button>
         <button data-v="drivers" onclick="fuSetView('drivers')" data-ft="Drivers|Водії"></button>
       </div>
-      <div class="fu-upd">
-        <div id="fu-upd-txt"></div>
-        <button id="fu-refresh" onclick="fuRefresh()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-ft="Refresh from Samsara|Оновити з Samsara"></span></button>
-      </div>
-    </div>
-    <div class="fu-row fu-row2">
       <select id="fu-gsel" class="simple-select fu-gsel" onchange="fuSetGran(this.value)">
         <option value="day" data-ft="Day|День"></option><option value="week" data-ft="Week|Тиждень"></option><option value="4w" data-ft="4 weeks|4 тижні"></option><option value="month" data-ft="Month|Місяць"></option><option value="quarter" data-ft="Quarter|Квартал"></option><option value="year" data-ft="Year|Рік"></option><option value="custom" data-ft="Custom dates|Свої дати"></option>
       </select>
       <div class="fu-nav" id="fu-per-box"><button class="fu-arr" onclick="fuStep(-1)">‹</button><button class="fu-pick" id="fu-pick" onclick="fuCalToggle(event)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="fu-pick-txt"></span></button><select id="fu-per" class="simple-select fu-per" onchange="fu.key=this.value;renderFuel()"></select><button class="fu-arr" onclick="fuStep(1)">›</button><div class="fu-cal" id="fu-cal" onclick="event.stopPropagation()"></div></div>
-      <div class="fu-seg" id="fu-haul">
-        <button data-h="all" class="on" onclick="fuSetHaul('all')" data-ft="All|Усі"></button>
-        <button data-h="W" onclick="fuSetHaul('W')">West</button>
-        <button data-h="E" onclick="fuSetHaul('E')">East</button>
-        <button data-h="LH" onclick="fuSetHaul('LH')">Long</button>
-        <button data-h="MH" onclick="fuSetHaul('MH')">Mid</button>
-        <button data-h="SH" onclick="fuSetHaul('SH')">Short</button>
+      <select id="fu-reg" class="simple-select fu-sm" onchange="fuSetReg(this.value)">
+        <option value="all" data-ft="All regions|Усі регіони"></option><option value="W">West</option><option value="E">East</option>
+      </select>
+      <select id="fu-hsel" class="simple-select fu-sm" onchange="fuSetHaul(this.value)"></select>
+      <div class="fu-upd">
+        <div id="fu-upd-txt"></div>
+        <button id="fu-refresh" onclick="fuRefresh()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-ft="Refresh|Оновити"></span></button>
       </div>
     </div>
     <div class="fu-range" id="fu-range"></div>
@@ -1523,9 +1526,9 @@ select.simple-select option{background:#0f1729;color:#e8eefb;}
         <div class="kpi-card"><div class="kpi-label" data-ft="Miles|Милі"></div><div class="kpi-bar" style="background:#8a9dba"></div><div class="kpi-value" id="fu-k-mi">—</div><div class="kpi-threshold-hint" id="fu-k-mi-sub"></div></div>
         <div class="kpi-card"><div class="kpi-label" data-ft="Active trucks / drivers|Активні траки / водії"></div><div class="kpi-bar" style="background:#a99bd6"></div><div class="kpi-value" id="fu-k-act">—</div><div class="kpi-threshold-hint" id="fu-k-act-sub"></div></div>
       </div>
-      <div class="chart-card" style="margin-bottom:14px"><div class="card-title" id="fu-t-trend"></div><div class="fu-sub" data-ft="Bars: fleet MPG (all miles ÷ all gallons), green on target, yellow almost, red not · dashed: norm · shaded: selected period|Стовпчики: MPG парку (усі милі ÷ усі галони), зелений в цілі, жовтий майже, червоний ні · пунктир: норма · підсвічено: вибраний період"></div><div class="fu-trend" id="fu-trend-box"></div></div>
+      <div class="chart-card" style="margin-bottom:14px"><div class="fu-head"><div class="card-title" style="margin:0" id="fu-t-trend"></div><div class="fu-seg fu-mini" id="fu-trend-by"><button data-m="d" onclick="fu.trendBy='d';renderFuel()" data-ft="Drivers|Водії"></button><button data-m="t" onclick="fu.trendBy='t';renderFuel()" data-ft="Trucks|Траки"></button></div></div><div class="fu-sub" data-ft="Bars: fleet MPG (all miles ÷ all gallons), green on target, yellow almost, red not · dashed: norm · shaded: selected period|Стовпчики: MPG парку (усі милі ÷ усі галони), зелений в цілі, жовтий майже, червоний ні · пунктир: норма · підсвічено: вибраний період"></div><div class="fu-trend" id="fu-trend-box"></div></div>
       <div class="fu-grid2">
-        <div class="chart-card"><div class="fu-head"><div class="card-title" style="margin:0" id="fu-t-mirror"></div><div class="fu-seg fu-mini" id="fu-mir-mode"><button data-m="n" onclick="fu.mirPct=false;renderFuel()" data-ft="Count|Кількість"></button><button data-m="p" onclick="fu.mirPct=true;renderFuel()">%</button></div></div><div class="fu-sub" id="fu-s-mirror"></div><div class="fu-ch" style="height:260px"><canvas id="fu-c-mirror"></canvas></div><div class="legend" id="fu-l-mirror"></div></div>
+        <div class="chart-card"><div class="fu-head"><div class="card-title" style="margin:0" id="fu-t-mirror"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="fu-seg fu-mini" id="fu-mir-by"><button data-m="d" onclick="fu.mirBy='d';renderFuel()" data-ft="Drivers|Водії"></button><button data-m="t" onclick="fu.mirBy='t';renderFuel()" data-ft="Trucks|Траки"></button></div><div class="fu-seg fu-mini" id="fu-mir-mode"><button data-m="n" onclick="fu.mirPct=false;renderFuel()" data-ft="Count|Кількість"></button><button data-m="p" onclick="fu.mirPct=true;renderFuel()">%</button></div></div></div><div class="fu-sub" id="fu-s-mirror"></div><div class="fu-ch" style="height:260px"><canvas id="fu-c-mirror"></canvas></div><div class="legend" id="fu-l-mirror"></div></div>
         <div class="chart-card"><div class="fu-head"><div class="card-title" style="margin:0" data-ft="Who makes up the overspend (Pareto)|Хто формує перевитрату (Pareto)"></div><div class="fu-seg fu-mini" id="fu-par-mode"><button data-m="d" onclick="fu.parBy='d';renderFuel()" data-ft="Drivers|Водії"></button><button data-m="t" onclick="fu.parBy='t';renderFuel()" data-ft="Trucks|Траки"></button></div></div><div class="fu-sub" id="fu-s-par"></div><div class="fu-ch" style="height:280px"><canvas id="fu-c-par"></canvas></div></div>
       </div>
       <div class="fu-grid2 fu-top">
@@ -1718,6 +1721,7 @@ function switchTab(tab) {
   if (tab==='capacity') renderCapacity();
   if (tab==='finance') renderFinance();
   if (tab==='fuel') renderFuel();
+  if (typeof fuTitle==='function') fuTitle(tab);
 }
 
 
@@ -6453,6 +6457,8 @@ authStart();
 <script id="i18n">
 (function(){
 const D={
+'Warehouse Operations':'Складські операції',
+'Fleet · Fuel Bonus':'Автопарк · Паливний бонус',
 'Warehouse Operations Dashboard':'Дашборд складських операцій',
 'Operations':'Операції','Time & Staff':'Час і персонал','Procurement':'Закупівлі','Capacity':'Потужність','(test)':'(тест)','Capacity (test)':'Потужність (тест)','Finance':'Фінанси',
 'Granularity':'Деталізація','Weekly':'По тижнях','Monthly':'По місяцях','Quarterly':'По кварталах','Yearly':'По роках',
@@ -6656,7 +6662,7 @@ if(document.readyState==='complete')init();else window.addEventListener('load',i
 <script>
 // ===================== FUEL BONUS (Samsara, daily data) =====================
 let FUEL=null, FD=null, fuCharts={};
-const fu={view:'park',gran:'4w',key:'',from:'',to:'',rng:false,haul:'all',status:'all',q:'',allGap:false,allTrucks:false,tsel:null,mirPct:false,parBy:'d',trDim:'make',trPct:false,gapBy:'mpg',sort:{dr:['extra',-1],tr:['pct',1]}};
+const fu={view:'park',gran:'4w',key:'',from:'',to:'',rng:false,reg:'all',mirBy:'d',trendBy:'d',haul:'all',status:'all',q:'',allGap:false,allTrucks:false,tsel:null,mirPct:false,parBy:'d',trDim:'make',trPct:false,gapBy:'mpg',sort:{dr:['extra',-1],tr:['pct',1]}};
 const FU_WMIN={LH:1000,MH:700,SH:400}; // min miles in a week to count it in a 'systematic' streak
 const FU_PRE=3; // last days Samsara may still be finishing
 const FU_H={LH:'Long Haul · West',MH:'Mid Haul · East',SH:'Short Haul · West'},FU_HS={LH:'Long',MH:'Mid',SH:'Short'};
@@ -6696,7 +6702,7 @@ function fuAgg(rows,a,b){
   return {mi,gal,idle,eng,allowed,n,haul:top(hm),truck:top(tm),trucks:tm,mpg,norm,diff:mpg-norm,extra:gal-allowed,idlePct:eng>0?idle/eng:null,st:fuStatus(mpg,norm)};
 }
 const FU_REG={W:['LH','SH'],E:['MH']};
-const fuHOk=h=>fu.haul==='all'||h===fu.haul||(FU_REG[fu.haul]||[]).includes(h);
+const fuHOk=h=>(fu.reg==='all'||(FU_REG[fu.reg]||[]).includes(h))&&(fu.haul==='all'||h===fu.haul);
 
 // ---- buckets (periods) ----
 function fuBucketOf(g,day){
@@ -6724,7 +6730,7 @@ function fuLabel(g,bk){
 function fuRngTxt(a,b){const A=new Date(a+'T12:00:00Z'),B=new Date(b+'T12:00:00Z');const mon=x=>x.toLocaleDateString(fuLoc(),{month:'short',timeZone:'UTC'});
   if(a===b)return fuLabel('day',{a});
   const d=(A.getUTCMonth()===B.getUTCMonth()&&a.slice(0,4)===b.slice(0,4))?(fuUk()?`${A.getUTCDate()}–${B.getUTCDate()} ${mon(B)} ${b.slice(0,4)}`:`${mon(A)} ${A.getUTCDate()}–${B.getUTCDate()} ${b.slice(0,4)}`):`${fuMD(a)} – ${fuMD(b)} ${b.slice(0,4)}`;
-  if(fu.gran==='week'||fu.gran==='4w'){const c1=fuCW(a),c2=fuCW(fuAdd(b,-6));return `CW${c1}${c2!==c1?'–CW'+c2:''} · ${d}`;}
+  if(fu.gran==='week'||fu.gran==='4w'){const c1=fuCW(fuAdd(a,-fuDow(a))),c2=fuCW(fuAdd(b,-fuDow(b)));return `CW${c1}${c2!==c1?'–CW'+c2:''} · ${d}`;}
   return d;}
 function fuShort(g,bk){
   if(g==='day')return fuMD(bk.a);
@@ -6800,14 +6806,22 @@ function fuStep(dir){
   if(fu.gran==='custom'||fu.rng){const n=fuDays(fu.from,fu.to)+1;const f=fuAdd(fu.from,dir*n),t=fuAdd(fu.to,dir*n);if(fuEndBad(t)||f<(FUEL.config.historyFrom||FD.first))return;fu.from=f;fu.to=t;renderFuel();return;}
   const L=fuPeriodList();const i=L.findIndex(b=>b.key===fu.key);const j=i-dir;if(j<0||j>=L.length)return;fu.key=L[j].key;renderFuel();}
 const fuWk=()=>fu.gran==='week'||fu.gran==='4w';
-const fuEndBad=t=>fuWk()?fuAdd(t,-6)>FUEL.config.today:t>FUEL.config.today;
+const fuCalMax=()=>{const t=FUEL.config.today;return fuAdd(t,6-fuDow(t));}; // last selectable day: Saturday of the current week
+const fuEndBad=t=>t>fuCalMax();
 function fuSetHaul(h){fu.haul=h;fu.tsel=null;renderFuel();}
+function fuSetReg(r){fu.reg=r;if(fu.haul!=='all'&&!fuHOk(fu.haul))fu.haul='all';if(r==='E')fu.haul='all';fu.tsel=null;renderFuel();}
+function fuHaulSel(){const sel=document.getElementById('fu-hsel');if(!sel)return;
+  const opts=fu.reg==='E'?[]:['all',...(fu.reg==='W'?['LH','SH']:['LH','MH','SH'])];
+  const html=opts.map(h=>`<option value="${h}">${h==='all'?ft('All haul types','Усі типи рейсу'):FU_H[h].split(' · ')[0]}</option>`).join('');
+  if(sel._html!==html){sel.innerHTML=html;sel._html=html;}sel.value=fu.haul;
+  const box=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('custom-dropdown')?sel.nextElementSibling:sel;box.style.display=opts.length?'':'none';
+  const rs=document.getElementById('fu-reg');if(rs&&rs.value!==fu.reg)rs.value=fu.reg;}
 function fuSetDates(){let a=document.getElementById('fu-from').value,b=document.getElementById('fu-to').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];fu.from=a;fu.to=b;renderFuel();}
 function fuSetStatus(s){fu.status=s;renderFuel();}
 function fuSeg(id,val,attr){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset[attr||'m']===String(val)));}
 const fuCalMode=()=>['day','week','4w','custom'].includes(fu.gran);
 function fuControls(){
-  fuSeg('fu-views',fu.view,'v');fuSeg('fu-haul',fu.haul,'h');
+  fuSeg('fu-views',fu.view,'v');fuHaulSel();fuSeg('fu-mir-by',fu.mirBy);fuSeg('fu-trend-by',fu.trendBy);
   fuSeg('fu-mir-mode',fu.mirPct?'p':'n');fuSeg('fu-par-mode',fu.parBy);fuSeg('fu-tr-dim',fu.trDim);fuSeg('fu-tr-mode',fu.trPct?'p':'n');fuSeg('fu-gap-mode',fu.gapBy);
   const gs=document.getElementById('fu-gsel');if(gs.value!==fu.gran)gs.value=fu.gran;
   const cal=fuCalMode();const sel=document.getElementById('fu-per');const selBox=sel.nextElementSibling&&sel.nextElementSibling.classList.contains('custom-dropdown')?sel.nextElementSibling:sel;
@@ -6837,9 +6851,8 @@ function fuCalClose(){const c=document.getElementById('fu-cal');if(c){c.classLis
 document.addEventListener('click',()=>fuCalClose());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fuCalClose();});
 function fuMonthAdd(ym,n){const [y,m]=ym.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return d.toISOString().slice(0,7);}
-function fuCalRange(day){ // range highlighted when hovering / clicking this day
-  const ws=fuAdd(day,-fuDow(day));
-  if(fuWk()){if(!fuCal.pick)return [ws,fuAdd(ws,6)];const p=fuCal.pick;return p<=ws?[p,fuAdd(ws,6)]:[ws,fuAdd(p,6)];}
+function fuCalRange(day,isCw){ // range highlighted when hovering / clicking this day
+  if(isCw){const we=fuAdd(day,6);if(!fuCal.pick)return [day,we];const p=fuCal.pick;return p<=day?[p,we]:[day,p];}
   if(fuCal.pick){return fuCal.pick<day?[fuCal.pick,day]:[day,fuCal.pick];}return [day,day];
 }
 function fuCalRender(){
@@ -6847,27 +6860,26 @@ function fuCalRender(){
   const R=fuRange();const right=fuCal.m||today.slice(0,7);const left=fuMonthAdd(right,-1);
   const wd=[...Array(7)].map((_,i)=>new Date(Date.UTC(2026,10,1+i)).toLocaleDateString(fuLoc(),{weekday:'short',timeZone:'UTC'}).slice(0,2));
   const month=ym=>{const d1=`${ym}-01`;let ws=fuAdd(d1,-fuDow(d1));if(fuAdd(ws,4).slice(0,7)!==ym)ws=fuAdd(ws,7);
-    let rows='';while(fuAdd(ws,4).slice(0,7)===ym){let cells='';for(let i=0;i<7;i++){const d=fuAdd(ws,i);const out=d.slice(0,7)!==ym;const na=(fuWk()?fuAdd(d,-fuDow(d))>today:d>today)||d<first;const pk=fuCal.pick&&(fuWk()?(d>=fuCal.pick&&d<=fuAdd(fuCal.pick,6)):d===fuCal.pick);
+    let rows='';while(fuAdd(ws,4).slice(0,7)===ym){let cells='';for(let i=0;i<7;i++){const d=fuAdd(ws,i);const out=d.slice(0,7)!==ym;const na=d>fuCalMax()||d<first;const pk=fuCal.pick&&d===fuCal.pick;
         const cls=[out?'o':'',na?'na':'',d===today?'today':'',!fuCal.pick&&d>=R.a&&d<=R.b?'sel':'',pk?'sel':''].filter(Boolean).join(' ');
         cells+=`<td class="${cls}" data-d="${d}">${+d.slice(8)}</td>`;}
-      const wsel=fuWk()&&(fuCal.pick?ws===fuCal.pick:ws>=R.a&&ws<=R.b);
+      const wsel=!fuCal.pick&&ws>=R.a&&fuAdd(ws,6)<=R.b;
       rows+=`<tr><td class="cw ${wsel?'sel':''}" data-d="${ws}">CW${fuCW(ws)}</td>${cells}</tr>`;ws=fuAdd(ws,7);}
     return `<div class="m"><div class="mt">${new Date(d1+'T12:00:00Z').toLocaleDateString(fuLoc(),{month:'long',year:'numeric',timeZone:'UTC'})}</div><table><thead><tr><th class="cw">CW</th>${wd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;};
-  const hint=fuWk()?(fuCal.pick?ft('Now click the last week (same week again = one week)','Тепер клікніть останній тиждень (той самий ще раз = один тиждень)'):ft('Click the first week, then the last','Клікніть перший тиждень, потім останній')):(fuCal.pick?ft('Now click the last day (same day again = one day)','Тепер клікніть останній день (той самий ще раз = один день)'):ft('Click the first day, then the last','Клікніть перший день, потім останній'));
+  const hint=fuCal.pick?ft('Now click the last day (CW = up to the end of that week)','Тепер клікніть останній день (CW — до кінця цього тижня)'):ft('Click the first day, then the last · CW = whole week','Клікніть перший день, потім останній · CW — весь тиждень');
   c.innerHTML=`<div class="hd"><button onclick="fuCal.m=fuMonthAdd(fuCal.m||'${right}',-1);fuCalRender()" ${left<=first.slice(0,7)?'disabled':''}>‹</button><span class="hint">${hint}</span><button onclick="fuCal.m=fuMonthAdd(fuCal.m||'${right}',1);fuCalRender()" ${right>=today.slice(0,7)?'disabled':''}>›</button></div>
     <div class="ms">${month(left)}${month(right)}</div>
     <div class="foot"><span>${ft('Selected','Вибрано')}: <b style="color:#fff">${fuMD(R.a)} – ${fuMD(R.b)} ${R.b.slice(0,4)}</b></span><button onclick="fuCalToday()">${ft('Current','Поточний')}</button></div>`;
   c.querySelectorAll('td[data-d]').forEach(td=>{
-    td.onmouseenter=()=>{if(td.classList.contains('na'))return;const [a,b]=fuCalRange(td.dataset.d);c.querySelectorAll('td[data-d]').forEach(x=>{const d=x.dataset.d;x.classList.toggle('hov',x.classList.contains('cw')?(fuWk()&&d>=a&&d<=b):(d>=a&&d<=b));});};
+    td.onmouseenter=()=>{if(td.classList.contains('na'))return;const [a,b]=fuCalRange(td.dataset.d,td.classList.contains('cw'));c.querySelectorAll('td[data-d]').forEach(x=>{const d=x.dataset.d;x.classList.toggle('hov',x.classList.contains('cw')?(d>=a&&fuAdd(d,6)<=b):(d>=a&&d<=b));});};
     td.onclick=()=>fuCalPick(td);});
   c.onmouseleave=()=>c.querySelectorAll('td.hov').forEach(x=>x.classList.remove('hov'));
 }
 function fuCalPick(td){
   if(td.classList.contains('na'))return;const d=td.dataset.d;const today=FUEL.config.today;
-  const wk=fuWk();if(!wk&&td.classList.contains('cw'))return;
-  const v=wk?fuAdd(d,-fuDow(d)):d;
-  if(!fuCal.pick){fuCal.pick=v;fuCalRender();return;}
-  let a=fuCal.pick,b=v;if(a>b)[a,b]=[b,a];if(wk)b=fuAdd(b,6);else if(b>today)b=today;
+  const cw=td.classList.contains('cw');
+  if(!fuCal.pick){fuCal.pick=d;fuCalRender();return;}
+  let [a,b]=fuCalRange(d,cw);if(b>fuCalMax())b=fuCalMax();
   fuCal.pick='';fu.from=a;fu.to=b;
   if(fu.gran!=='custom'){fu.rng=true;fu.key='';}
   fuCalClose();renderFuel();
@@ -6877,7 +6889,7 @@ function fuMsg(html,cls){const m=document.getElementById('fu-msg');if(!html){m.s
 function fuTexts(){document.querySelectorAll('#tab-fuel [data-ft]').forEach(el=>{const [en,uk]=el.dataset.ft.split('|');el.textContent=ft(en,uk);});
   const q=document.getElementById('fu-q');if(q)q.placeholder=ft('Find driver or truck…','Пошук водія або трака…');
   {const tl=document.querySelector('.tab-btn[onclick*="fuel"] .tl');if(tl)tl.textContent=ft('Fuel bonus','Паливний бонус');}
-  {const gs=document.getElementById('fu-gsel');if(gs&&gs._build&&gs._lang!==fuUk()){gs._lang=fuUk();gs._build();}const ps=document.getElementById('fu-per');if(ps)ps._html='';}}
+  ['fu-gsel','fu-reg'].forEach(id=>{const gs=document.getElementById(id);if(gs&&gs._build&&gs._lang!==fuUk()){gs._lang=fuUk();gs._build();}});{const ps=document.getElementById('fu-per');if(ps)ps._html='';}}
 
 function renderFuel(){
   fuTexts();
@@ -6886,8 +6898,9 @@ function renderFuel(){
   if(!FD||FD._src!==FUEL){fuPrep();FD._src=FUEL;}
   const u=FUEL.updated?new Date(FUEL.updated):null;
   const c=FUEL.config;
-  const hist=c.loadedFrom&&c.historyFrom&&c.loadedFrom>c.historyFrom?`<br><span style="color:#e3ae72">${ft('History loading in the background: data from','Історія довантажується у фоні: є дані з')} ${fuMD(c.loadedFrom)}</span>`:'';
-  upd.innerHTML=(u?`${ft('Updated','Оновлено')} ${u.toLocaleString(fuLoc(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · `:'')+`<span style="opacity:.75">${ft('auto every hour','автоматично щогодини')}</span>${hist}`;
+  const histOn=c.loadedFrom&&c.historyFrom&&c.loadedFrom>c.historyFrom;
+  const utip=`${u?ft('Updated','Оновлено')+' '+u.toLocaleString(fuLoc(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'<br>':''}${ft('Samsara data is refreshed automatically every hour','Дані Samsara оновлюються автоматично щогодини')}${histOn?'<br>'+ft('History loading in the background: data from','Історія довантажується у фоні: є дані з')+' '+fuMD(c.loadedFrom):''}`;
+  upd.innerHTML=`<span data-tip="${utip.replace(/"/g,'&quot;')}" style="cursor:help">${u?u.toLocaleTimeString(fuLoc(),{hour:'2-digit',minute:'2-digit'}):''}${histOn?' <span style="color:#e3ae72">●</span>':''}</span>`;
   if(FUEL.status==='no_token'){fuMsg(ft('Waiting for the Samsara token (SAMSARA_TOKEN in Apps Script → Project Settings → Script Properties).','Чекаємо токен Samsara (SAMSARA_TOKEN в Apps Script → Project Settings → Script Properties).'));body.style.display='none';return;}
   if(!FD.days.length){fuMsg(FUEL.error?`${ft('Samsara error','Помилка Samsara')}: ${fuEsc(FUEL.error)}`:ft('No data yet. Press “Refresh from Samsara”.','Даних ще немає. Натисніть «Оновити з Samsara».'),FUEL.error?'err':'info');body.style.display='none';return;}
   fuMsg(FUEL.error&&FUEL.error!=='no_token'?`${ft('Last refresh failed','Останнє оновлення не вдалося')}: ${fuEsc(FUEL.error)} · ${ft('showing saved data','показано збережені дані')}`:'','err');
@@ -6895,13 +6908,14 @@ function renderFuel(){
   fuControls();
   const R=fuRange();
   {const today=c.today;const live=R.b>=today;const fin=fuAdd(R.b,3)<today;const shownTo=live?today:R.b;
-   const parts=[live?`<span class="fu-st-live">${ft('In progress','Триває')}</span>`:fin?`<span class="fu-st-fin">${ft('Final data','Дані остаточні')}</span>`:`<span class="fu-st-pre">${ft('Preliminary data','Попередні дані')}</span>`,
-     `${ft('Shown','Показано')} <b>${fuMD(R.a)} – ${fuMD(shownTo)} ${shownTo.slice(0,4)}</b>`];
+   const head=[live?`<span class="fu-st-live">${ft('In progress','Триває')}</span>`:fin?`<span class="fu-st-fin">${ft('Final data','Дані остаточні')}</span>`:`<span class="fu-st-pre">${ft('Preliminary data','Попередні дані')}</span>`,
+     `<b>${fuMD(R.a)} – ${fuMD(shownTo)} ${shownTo.slice(0,4)}</b>`];const parts=[];
    if(R.partial)parts.push(`${ft('compared with the same','порівняння з тими самими')} ${R.elapsed} ${ft('days before','днями раніше')}`);
    if(!fin)parts.push(`<span class="fu-st-pre">${ft('last 72 h — preliminary (Samsara is still finishing them)','останні 72 год — попередні дані (Samsara ще дораховує)')}</span>`);
    if(R.a<(c.loadedFrom||FD.first))parts.push(`<span style="color:#e3ae72">${ft('history for part of this period is still loading','історія за частину періоду ще завантажується')}</span>`);
    if(fu.gran==='4w')parts.push(`<span style="color:#8a9dba">${ft('the selected window is the bonus period','вибране вікно — бонусний період')}</span>`);
-   document.getElementById('fu-range').innerHTML=parts.join(' · ');}
+   const tipTxt=parts.map(x=>x.replace(/<[^>]+>/g,'')).join('<br>');
+   document.getElementById('fu-range').innerHTML=head.join(' · ')+(parts.length?` <span class="fu-info" data-tip="${tipTxt.replace(/"/g,'&quot;')}">ⓘ</span>`:'');}
   document.getElementById('fu-park').style.display=fu.view==='park'?'':'none';
   document.getElementById('fu-drivers').style.display=fu.view==='drivers'?'':'none';
   const drv=FD.drivers.map(d=>{const g=fuAgg(d.r,R.a,R.b);return g?{...g,id:d.id,name:d.name,src:d}:null;}).filter(d=>d&&fuHOk(d.haul));
@@ -6957,8 +6971,8 @@ function fuKpis(all,prev,R){
     document.getElementById('fu-k-act-sub').innerHTML=`<span data-tip="${tip.replace(/"/g,'&quot;')}" style="cursor:help;border-bottom:1px dotted #5a6b85">${ft('without driver','без водія')} <b style="color:${col}">${fuNum(pct,1)}%</b> · ${fuNum(un,0)} mi</span>`;}
 }
 function fuTrend(){
-  const TB=fuTrendBuckets();const hs=fu.haul==='all'?['LH','MH','SH']:(FU_REG[fu.haul]||[fu.haul]);
-  document.getElementById('fu-t-trend').textContent=ft('Fleet MPG vs norm','MPG парку проти норми')+' · '+ft(FU_GL[TB.g][0],FU_GL[TB.g][1]).toLowerCase();
+  const TB=fuTrendBuckets();const hs=['LH','MH','SH'].filter(fuHOk);const SRC=fu.trendBy==='t'?FD.trucks:FD.drivers;
+  document.getElementById('fu-t-trend').textContent=ft('Fleet MPG vs norm','MPG парку проти норми')+' · '+ft(FU_GL[TB.g][0],FU_GL[TB.g][1]).toLowerCase()+' · '+(fu.trendBy==='t'?ft('by trucks','за траками'):ft('by drivers','за водіями'));
   const box=document.getElementById('fu-trend-box');
   Object.keys(fuCharts).filter(k=>k.startsWith('fu-c-t-')).forEach(k=>fuMk(k,null));
   box.style.gridTemplateColumns=`repeat(${hs.length},minmax(0,1fr))`;
@@ -6966,7 +6980,7 @@ function fuTrend(){
   box.innerHTML=hs.map(h=>`<div><div class="t">${FU_H[h]} <span>· ${ft('norm','норма')} ${nTxt(h)}</span></div><div class="fu-ch" style="height:${hs.length===1?280:220}px"><canvas id="fu-c-t-${h}"></canvas></div></div>`).join('');
   const idx=TB.sel?TB.list.findIndex(b=>b.key===TB.sel):-1;const idxTo=TB.selTo?TB.list.findIndex(b=>b.key===TB.selTo):idx;
   hs.forEach(h=>{
-    const pts=TB.list.map(bk=>{let m=0,g=0,al=0;for(const d of FD.drivers)for(const x of d.r){if(x.h!==h||x.d<bk.a||x.d>bk.b||!(x.gal>0))continue;m+=x.mi;g+=x.gal;al+=x.mi/fuNorm(h,x.d);}
+    const pts=TB.list.map(bk=>{let m=0,g=0,al=0;for(const d of SRC)for(const x of d.r){if(x.h!==h||x.d<bk.a||x.d>bk.b||!(x.gal>0))continue;m+=x.mi;g+=x.gal;al+=x.mi/fuNorm(h,x.d);}
       const mpg=g?m/g:null,norm=al?m/al:fuNorm(h,bk.b>c.today?c.today:bk.b);return {mpg,norm,st:mpg==null?null:fuStatus(mpg,norm)};});
     const vals=pts.flatMap(p=>[p.mpg,p.norm]).filter(v=>v!=null);
     const lo=Math.floor(Math.min(...vals)*2)/2-0.5,hi=Math.ceil(Math.max(...vals)*2)/2+0.3;
@@ -6983,11 +6997,11 @@ function fuTrend(){
 }
 function fuMirror(){
   const TB=fuTrendBuckets();const ok=[],nr=[],no=[],tot=[];
-  TB.list.forEach(bk=>{let a=0,b=0,c=0;for(const d of FD.drivers){const g=fuAgg(d.r,bk.a,bk.b);if(!g||!fuHOk(g.haul))continue;if(g.st==='ok')a++;else if(g.st==='near')b++;else c++;}tot.push(a+b+c);ok.push(a);nr.push(b);no.push(c);});
+  const TR=fu.mirBy==='t';TB.list.forEach(bk=>{let a=0,b=0,c=0;for(const d of (TR?FD.trucks:FD.drivers)){const g=fuAgg(d.r,bk.a,bk.b);if(!g||!fuHOk(g.haul))continue;if(g.st==='ok')a++;else if(g.st==='near')b++;else c++;}tot.push(a+b+c);ok.push(a);nr.push(b);no.push(c);});
   const P=fu.mirPct;const v=(x,i)=>P?(tot[i]?+(x/tot[i]*100).toFixed(1):0):x;
   const okV=ok.map(v),nrV=nr.map((x,i)=>-v(x,i)),noV=no.map((x,i)=>-v(x,i));
-  const bonus=TB.g==='4w';
-  document.getElementById('fu-t-mirror').textContent=(bonus?ft('Bonus: yes / no, by 4-week period','Бонус: так / ні, по 4-тижневих періодах'):ft('Drivers on target / not, by ','Водії в цілі / не в цілі, по ')+ft(FU_GL[TB.g][0],FU_GL[TB.g][1]).toLowerCase());
+  const bonus=TB.g==='4w'&&!TR;
+  document.getElementById('fu-t-mirror').textContent=(bonus?ft('Bonus: yes / no, by 4-week period','Бонус: так / ні, по 4-тижневих періодах'):(TR?ft('Trucks on target / not, by ','Траки в цілі / не в цілі, по '):ft('Drivers on target / not, by ','Водії в цілі / не в цілі, по '))+(TB.g==='4w'?ft('4-week period','4-тижневих періодах'):ft(FU_GL[TB.g][0],FU_GL[TB.g][1]).toLowerCase()));
   document.getElementById('fu-s-mirror').textContent=bonus?ft('Up: get the bonus · down: do not (yellow = almost)','Вгору: отримують бонус · вниз: ні (жовті = майже)'):ft('Each period judged on its own MPG · up: on target · down: not (yellow = almost)','Кожен період за власним MPG · вгору: в цілі · вниз: ні (жовті = майже)');
   const fmt=(x,i)=>P?(tot[i]?Math.round(x/tot[i]*100)+'%':''):x;
   const lbl={id:'fuMirLbl',afterDatasetsDraw(c){const ctx=c.ctx;ctx.save();ctx.font='600 10.5px -apple-system,sans-serif';ctx.textAlign='center';
@@ -7241,10 +7255,13 @@ async function fuExport(){
   ws['!cols']=[28,12,12,12,12,10,10,8,8,14,12].map(w=>({wch:w}));
   ws['!autofilter']={ref:ws['!ref']};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,ft('Bonus','Бонус'));
-  XLSX.writeFile(wb,`fuel_bonus_${R.a}_${to}${fu.haul!=='all'?'_'+(FU_HS[fu.haul]||{W:'West',E:'East'}[fu.haul]):''}.xlsx`);
+  XLSX.writeFile(wb,`fuel_bonus_${R.a}_${to}${fu.reg!=='all'?'_'+{W:'West',E:'East'}[fu.reg]:''}${fu.haul!=='all'?'_'+FU_HS[fu.haul]:''}.xlsx`);
   btn.disabled=false;
 }
 function alertFu(t){fuMsg(t,'info');setTimeout(()=>fuMsg(''),5000);}
+
+function fuTitle(t){const h=document.querySelector('body>h1');if(h){const v=t==='fuel'?'Fleet · Fuel Bonus':'Warehouse Operations';if(h.dataset.t!==v){h.dataset.t=v;h.textContent=v;}}}
+setTimeout(()=>{try{fuTitle(typeof currentTab!=='undefined'?currentTab:'operations');}catch(e){}},0);
 
 </script>
 </body>
